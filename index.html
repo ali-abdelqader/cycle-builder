@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line);background:var(--card)}
 <!-- ExcelJS 4.4.0 (MIT), inlined so the page works with no CDN and no network -->
 <script>
 function initApp(){
-const TYPES=[['RTO','FFC7CE','9C0006'],['Missed','FFE699','7F6000'],['Tomorrow','C6EFCE','006100'],['Monday','BDD7EE','1F4E79'],['Tuesday','E4DFEC','5B3F86'],['Wednesday','F8CBAD','843C0C'],['Thuresday','B4E5E0','0B5345'],['SLA 0 ATM','BFBFBF','000000']];
+const TYPES=[['RTO','FFC7CE','9C0006'],['Cancel','F4B6C2','7A0C1E'],['Wrong Phone','FFD8A8','7A3E00'],['Missed','FFE699','7F6000'],['Tomorrow','C6EFCE','006100'],['Monday','BDD7EE','1F4E79'],['Tuesday','E4DFEC','5B3F86'],['Wednesday','F8CBAD','843C0C'],['Thuresday','B4E5E0','0B5345'],['SLA 0 ATM','BFBFBF','000000']];
 const RET=['F4CCFF','6A1B9A'];
 const FWD=['SEND','FXSEND','EXCHANGE_FORWARD'];
 const PARK='SLA 0 ATM';
@@ -218,6 +218,8 @@ const TD=dn(now.getFullYear(),now.getMonth()+1,now.getDate());
 const NOW=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),now.getMinutes());
 function cls(r){
  if(r.type==='RTO')return'RTO';
+ if(/cancel/i.test(r.rsn))return'Cancel';
+ if(/wrong phone/i.test(r.rsn))return'Wrong Phone';
  if(r.type&&!FWD.includes(r.type.toUpperCase()))return r.type;
  if(r.age!=null&&r.age>=8&&r.att===0)return PARK;
  if(!r.s||r.s.day<=TD)return'Missed';
