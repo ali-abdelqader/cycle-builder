@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bosta Cycle Builder</title>
+<meta name="description" content="Bosta Cycle Builder: drop the Deliveries export and get the daily Cycle workbook with colour-coded types, scan formulas and the mail list.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  color-scheme:light;
+  --red:#e30613;--red-deep:#b80510;--red-tint:#ffe9ec;
+  --ink:#0f1115;--body:#3c4450;--muted:#68717d;--faint:#98a0ac;
+  --line:#e3e7ed;--line-soft:#eef1f5;
+  --bg:#f3f5f8;--card:#ffffff;--panel:#f7f8fa;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;display:flex;flex-direction:column;
+  background:
+    radial-gradient(1100px 380px at 50% -140px, #ffe4e7 0%, rgba(255,228,231,0) 72%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+/* app bar */
+.top{background:var(--card);border-top:3px solid var(--red);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;height:58px;max-width:1100px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:10px;line-height:0}
+.brand svg{height:23px;width:auto;display:block}
+.sep{width:1px;height:20px;background:var(--line)}
+.product{font-size:15.5px;font-weight:750;letter-spacing:-.2px;direction:ltr;color:var(--ink)}
+.top-note{margin-inline-start:auto;display:flex;align-items:center;gap:7px;color:var(--faint);font-size:12.5px}
+.top-note svg{width:14px;height:14px;flex:none}
+
+/* intro */
+main{flex:1 0 auto;padding:28px 0 56px}
+h1{margin:0 0 12px;font-size:31px;line-height:1.25;font-weight:800;letter-spacing:-.8px;color:var(--ink)}
+.lede{margin:0 0 26px;color:var(--body);font-size:15.5px;line-height:1.75;max-width:54ch}
+.rule{width:44px;height:4px;border-radius:99px;background:var(--red);margin:0 0 18px}
+.note-line{display:flex;align-items:baseline;gap:9px;margin:0 0 16px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.note-line::before{content:"";flex:none;width:3px;height:13px;border-radius:2px;background:var(--red);transform:translateY(1px)}
+
+/* drop */
+.drop{
+  display:grid;justify-items:center;gap:9px;text-align:center;
+  padding:36px 20px;background:var(--card);
+  border:2px dashed #f0aeb4;border-radius:var(--radius);
+  cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s;
+  box-shadow:0 1px 2px rgba(15,17,21,.04);
+}
+.drop:hover{border-color:var(--red);background:#fffafb;box-shadow:0 6px 20px -10px rgba(227,6,19,.35)}
+.drop.on{border-color:var(--red);background:#fff4f5;box-shadow:0 6px 20px -10px rgba(227,6,19,.45)}
+.drop-ico{width:48px;height:48px;border-radius:50%;background:var(--red);display:grid;place-items:center;margin-bottom:3px;box-shadow:0 6px 16px -6px rgba(227,6,19,.65)}
+.drop-ico svg{width:21px;height:21px}
+.drop b{font-size:16.5px;font-weight:700;letter-spacing:-.1px}
+.drop .sub{font-size:13.5px;color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em;background:var(--panel);border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px;direction:ltr;display:inline-block}
+.msg{min-height:22px;margin:10px 2px 0;font-size:13.5px;color:var(--muted)}
+.msg.err{color:var(--red-dark);font-weight:600}
+
+/* results */
+#res{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:6px;box-shadow:0 10px 30px -22px rgba(15,17,21,.5)}
+#res[hidden]{display:none}
+.summary{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#e30613 0%,#b80510 100%);
+  color:#fff;border-radius:14px;padding:15px 18px;margin-bottom:20px;
+  box-shadow:0 10px 24px -14px rgba(227,6,19,.9);
+}
+.sum-total{display:flex;align-items:baseline;gap:7px}
+.sum-total .n{font-size:36px;font-weight:800;letter-spacing:-1.4px;line-height:1;font-variant-numeric:tabular-nums}
+.sum-total .l{font-size:13px;font-weight:650;opacity:.92}
+.sum-meta{display:grid;gap:6px}
+.sum-meta>div{display:flex;align-items:baseline;gap:8px}
+.sum-meta .k{font-size:11.5px;opacity:.78}
+.sum-meta .v{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.sum-meta .v.ltr{direction:ltr;unicode-bidi:isolate}
+h2{margin:0 0 12px;font-size:12.5px;font-weight:750;color:var(--muted);letter-spacing:.3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px;direction:ltr;margin-bottom:22px}
+.chip{border-radius:12px;padding:12px 8px;text-align:center;display:grid;gap:1px;border:1px solid rgba(15,17,21,.1);filter:saturate(1.35) contrast(1.05);box-shadow:0 2px 6px -3px rgba(15,17,21,.25)}
+.chip b{font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.chip span{font-size:12px;font-weight:700;line-height:1.25;word-break:break-word}
+#dl{
+  width:100%;border:0;border-radius:14px;background:var(--red);color:#fff;
+  font:inherit;font-size:16px;font-weight:800;letter-spacing:-.2px;padding:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 12px 26px -12px rgba(227,6,19,.85);transition:background .15s,transform .15s,box-shadow .15s
+}
+#dl:hover{background:var(--red-deep);transform:translateY(-1px);box-shadow:0 16px 30px -12px rgba(227,6,19,.9)}
+#dl svg{width:17px;height:17px;flex:none}
+.note{margin:13px 0 0;text-align:center;font-size:12.5px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);background:var(--card)}
+.foot{max-width:1100px;margin:0 auto;padding:18px 20px 10px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:12.5px}
+.foot b{color:var(--muted);font-weight:650}
+.foot.credit{padding-top:0;padding-bottom:22px;justify-content:flex-start}
+.credit-line{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+.credit-by{color:var(--faint)}
+.credit-name{color:var(--muted);font-weight:750;font-size:12.5px;letter-spacing:-.1px}
+.credit-role{color:var(--faint)}
+.credit-sep{color:#cfd5dd}
+.credit-contact{display:flex;gap:8px;align-items:center}
+.credit-contact a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+.credit-contact a:hover{color:var(--ink);border-bottom-color:var(--muted)}
+
+@media (max-width:560px){
+  .top-in{height:54px;gap:11px;padding:0 16px}
+  .brand svg{height:20px}
+  .top-note{display:none}
+  main{padding:24px 0 40px}
+  h1{font-size:22px}
+  .lede{font-size:14.5px;margin-bottom:20px}
+  .drop{padding:28px 16px}
+  .summary{padding:14px 16px;gap:12px}
+  .sum-total .n{font-size:31px}
+  .sum-meta{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+  .sum-meta>div{display:grid;gap:1px}
+  #res{padding:14px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .foot.credit{padding-bottom:18px}
+  .credit-line{font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="brand"><svg width="111" height="34" aria-hidden="true" viewBox="0 0 111 34" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32.6634 8.83273L17.7948 0.266462C17.2016 -0.0888208 16.4503 -0.0888208 15.8572 0.266462L0.9886 8.83273C0.39544 9.18801 0 9.81962 0 10.5302V23.0835C0 23.7941 0.355896 24.4257 0.9886 24.781L15.8572 33.3473C16.1735 33.5052 16.4899 33.6236 16.8458 33.6236C17.2016 33.6236 17.518 33.5447 17.8344 33.3473L32.7029 24.781C33.2961 24.4257 33.6915 23.7941 33.6915 23.0835V10.5302C33.6519 9.81962 33.2565 9.18801 32.6634 8.83273ZM30.2116 19.9649L24.715 16.8069L30.2116 13.6488V19.9649ZM16.8458 3.66139L28.7485 10.5302L16.8458 17.399L4.90345 10.5302L16.8458 3.66139ZM3.44032 13.6093L8.93695 16.7674L3.44032 19.9255V13.6093ZM16.8458 29.9129L4.90345 23.0441L12.3377 18.7412L15.8176 20.7545C16.134 20.9124 16.4503 21.0308 16.8062 21.0308C17.1621 21.0308 17.4785 20.9518 17.7948 20.7545L21.2747 18.7412L28.709 23.0441L16.8458 29.9129Z" fill="#E30613"/><path d="M65.6826 11.7934C61.57 11.7934 58.7229 14.5962 58.7229 18.6228C58.7229 22.6493 61.57 25.4521 65.6431 25.4521C69.7556 25.4521 72.6028 22.6493 72.6028 18.6228C72.6028 14.5962 69.7556 11.7934 65.6826 11.7934ZM65.6826 22.3335C63.5472 22.3335 62.2027 20.8729 62.2027 18.6228C62.2027 16.3726 63.5868 14.912 65.6826 14.912C67.7389 14.912 69.1625 16.4121 69.1625 18.6228C69.1229 20.8334 67.7389 22.3335 65.6826 22.3335Z" fill="#E30613"/><path d="M80.2743 17.2016C78.653 16.9648 77.2294 16.7674 77.2294 15.6621C77.2294 15.1094 77.6249 14.3988 79.4439 14.3988C80.907 14.3988 81.9747 15.0304 82.2911 16.1358L85.415 15.4252C84.7428 13.0567 82.6865 11.7539 79.6416 11.7539C76.2408 11.7539 73.9473 13.333 73.9473 15.7015C73.9473 19.0175 76.8735 19.4123 79.2462 19.7676C80.907 20.0044 82.3701 20.2018 82.3701 21.3861C82.3701 22.0177 81.8956 22.7677 79.6416 22.7677C77.9412 22.7677 76.7944 22.1361 76.4385 20.9913L73.3146 21.6229C74.0264 24.0704 76.1617 25.3731 79.5625 25.3731C83.3192 25.3731 85.6918 23.7941 85.6918 21.2676C85.7314 17.9911 82.7261 17.5569 80.2743 17.2016Z" fill="#E30613"/><path d="M92.2562 22.4914C91.228 22.4914 90.6348 21.7808 90.6348 20.5571V15.0305H95.9338V12.1487H90.6348V8.12217H87.1945V20.5965C87.1945 23.7151 88.9344 25.4916 91.9398 25.4916C94.5497 25.4916 96.2501 24.3073 96.8433 22.0966L94.0752 21.2282C93.7588 22.0177 93.1261 22.4914 92.2562 22.4914Z" fill="#E30613"/><path d="M107.639 13.8067L107.52 13.6488C106.65 12.425 105.227 11.7934 103.328 11.7934C99.8486 11.7934 97.3573 14.6752 97.3573 18.6227C97.3573 22.6098 99.8486 25.4916 103.249 25.4916C105.147 25.4916 106.571 24.8205 107.481 23.5178L107.599 23.3599V23.3993L108.271 25.1363H111V12.1882H108.271L107.639 13.8067ZM104.159 22.3335C102.142 22.3335 100.798 20.8729 100.798 18.5833C100.798 16.3332 102.103 14.8725 104.159 14.8725C106.215 14.8725 107.56 16.3332 107.56 18.5833C107.56 20.8334 106.176 22.3335 104.159 22.3335Z" fill="#E30613"/><path d="M51.4863 11.7937C49.6673 11.7937 48.2832 12.4253 47.3737 13.649L47.176 13.9254V8.16189H43.7357V25.1365H46.4642L47.176 23.3206L47.2946 23.4785C48.2437 24.8207 49.6673 25.4918 51.5258 25.4918C55.0057 25.4918 57.4179 22.689 57.4179 18.6625C57.3783 14.5965 54.9662 11.7937 51.4863 11.7937ZM50.6163 22.3337C49.0346 22.3337 47.176 21.7021 47.176 18.5835C47.176 16.2939 48.5205 14.8333 50.6559 14.8333C52.6331 14.8333 53.938 16.3334 53.938 18.5835C53.8985 20.8337 52.5935 22.3337 50.6163 22.3337Z" fill="#E30613"/></svg></span>
+    <span class="sep"></span>
+    <span class="product">Cycle Builder</span>
+    <span class="top-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>بيتحسب على جهازك</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="note-line">ارمي إكسبورت الـ Deliveries من بوسطه، وخد ملف السايكل جاهز بالألوان وفورمولات السكان وقائمة الميل.</p>
+
+    <label class="drop" id="drop">
+      <input type="file" id="f" accept=".xlsx" hidden>
+      <span class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg></span>
+      <b>اسحب ملف الإكسبورت هنا</b>
+      <span class="sub">أو دوس واختار ملف <span class="mono">.xlsx</span> من جهازك</span>
+    </label>
+    <p class="msg" id="msg"></p>
+
+    <section id="res" hidden>
+      <div class="summary">
+        <div class="sum-total"><span class="n" id="stTotal">—</span><span class="l">شحنة</span></div>
+        <div class="sum-meta">
+          <div><span class="k">تاريخ السايكل</span><span class="v" id="stDate">—</span></div>
+          <div><span class="k">قائمة الميل</span><span class="v ltr" id="stMail">—</span></div>
+        </div>
+      </div>
+      <h2>التوزيع بالنوع</h2>
+      <div class="grid" id="grid"></div>
+      <button id="dl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>نزّل ملف السايكل</button>
+      <p class="note">الملف بيتقرا ويتحسب جوه المتصفح بتاعك، ومفيش أي داتا بتطلع على سيرفر.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="foot">
+    <span><b>Bosta</b> · Cycle Builder</span>
+    <span>أي تحديث للأداة بيظهر على نفس اللينك تلقائيًا.</span>
+  </div>
+
+
+  <!--
+    CREDIT / SIGNATURE (small line at the very bottom of the page)
+    Add contact details only inside <span class="credit-contact"> below, once Ali approves
+    publishing them on a page anyone with the link can open. Nothing else in this block
+    needs to change. Example of the approved form:
+      <a href="tel:+201140229148">+20 114 022 9148</a>
+      <a href="mailto:ali.abdelkader@bosta.co">ali.abdelkader@bosta.co</a>
+  -->
+  <div class="foot credit">
+    <span class="credit-line">
+      <span class="credit-by">عملها</span>
+      <span class="credit-name">Ali Abdelqader</span>
+      <span class="credit-sep">·</span>
+      <span class="credit-role">Obour Hub Senior</span>
+      <span class="credit-contact"></span>
+    </span>
+  </div>
+</footer>
+
+<!-- ExcelJS 4.4.0 (MIT), inlined so the page works with no CDN and no network -->
+<script>
+function initApp(){
+const TYPES=[['RTO','FFC7CE','9C0006'],['Missed','FFE699','7F6000'],['Tomorrow','C6EFCE','006100'],['Monday','BDD7EE','1F4E79'],['Tuesday','E4DFEC','5B3F86'],['Wednesday','F8CBAD','843C0C'],['Thuresday','B4E5E0','0B5345'],['SLA 0 ATM','BFBFBF','000000']];
+const RET=['F4CCFF','6A1B9A'];
+const FWD=['SEND','FXSEND','EXCHANGE_FORWARD'];
+const PARK='SLA 0 ATM';
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thuresday','Friday','Saturday'];
+const $=id=>document.getElementById(id);
+let out=null;
+function say(t,err){const m=$('msg');m.textContent=t;m.className=err?'err':''}
+function dn(y,m,d){return Date.UTC(y,m-1,d)/864e5}
+function pd(v){
+ if(v==null||v==='')return null;
+ let y,m,d,h=0,mi=0;
+ if(v instanceof Date){y=v.getUTCFullYear();m=v.getUTCMonth()+1;d=v.getUTCDate();h=v.getUTCHours();mi=v.getUTCMinutes()}
+ else{const r=/(\d{1,2})-(\d{1,2})-(\d{4}),?\s*(\d{1,2}):(\d{2})/.exec(String(v));if(!r)return null;m=+r[1];d=+r[2];y=+r[3];h=+r[4];mi=+r[5]}
+ return{y,m,d,h,mi,day:dn(y,m,d),ts:Date.UTC(y,m-1,d,h,mi)};
+}
+const now=new Date();
+const TD=dn(now.getFullYear(),now.getMonth()+1,now.getDate());
+const NOW=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),now.getMinutes());
+function cls(r){
+ if(r.type==='RTO')return'RTO';
+ if(r.type&&!FWD.includes(r.type.toUpperCase()))return r.type;
+ if(r.age!=null&&r.age>=8&&r.att===0)return PARK;
+ if(!r.s||r.s.day<=TD)return'Missed';
+ if(r.s.day===TD+1)return r.s.h===13?'Missed':'Tomorrow';
+ return DN[new Date(r.s.day*864e5).getUTCDay()];
+}
+const RED={type:'pattern',pattern:'solid',fgColor:{argb:'FFE30613'}};
+function head(ws){ws.getRow(1).eachCell(c=>{c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={horizontal:'center'}});ws.views=[{state:'frozen',ySplit:1}]}
+function two(n){return String(n).padStart(2,'0')}
+
+async function run(file){
+ if(typeof ExcelJS==='undefined')return say('الصفحة ماحمّلتش صح. اعمل ريفريش وجرّب تاني.',1);
+ out=null;$('res').hidden=true;say('بنجهّز الملف…');
+ try{
+  const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+  const ws=wb.worksheets[0];const hdr={};
+  ws.getRow(1).eachCell((c,i)=>{hdr[String(c.value).trim()]=i});
+  const need=['Business','Tracking Number','Picked-Up Date','Type','Number Of attempts','Scheduled At','Exception Reason','Exception time'];
+  const miss=need.filter(k=>!hdr[k]);
+  if(miss.length)return say('الملف ناقصه أعمدة: '+miss.join('، ')+'. اتأكد إنه إكسبورت الـ Deliveries من بوسطه.',1);
+  const rows=[];
+  ws.eachRow((r,n)=>{
+   if(n===1)return;
+   const g=k=>{const v=r.getCell(hdr[k]).value;return v&&typeof v==='object'&&!(v instanceof Date)&&v.result!==undefined?v.result:v};
+   const tn=Number(g('Tracking Number'));if(!tn)return;
+   const o={biz:g('Business'),tn,pu:g('Picked-Up Date'),type:String(g('Type')||'').trim(),att:Number(g('Number Of attempts'))||0,sc:g('Scheduled At'),rsn:String(g('Exception Reason')||''),ex:g('Exception time')};
+   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;o.c=cls(o);
+   rows.push(o);
+  });
+  if(!rows.length)return say('الملف مفيهوش شحنات.',1);
+  const wp=rows.filter(r=>r.type!=='RTO'&&/wrong phone/i.test(r.rsn)&&r.e&&NOW-r.e.ts>=48*36e5);
+  const wpSet=new Set(wp.map(r=>r.tn));
+  const sla=rows.filter(r=>r.type!=='RTO'&&r.age!=null&&r.age>=8&&r.att>=1&&!wpSet.has(r.tn));
+
+  const o=new ExcelJS.Workbook();o.calcProperties={fullCalcOnLoad:true};
+  // Deliveries
+  const d=o.addWorksheet('Source');
+  d.columns=[['Business',24],['Tracking Number',16],['Picked-Up Date',15],['Age',7],['Type',24],['Number Of attempts',18],['Cancellation Reason',44],['Scheduled At',15],['Exception Reason',60],['Exception time',22]].map(([header,width])=>({header,width}));
+  rows.forEach((r,i)=>{
+   const n=i+2;
+   const fmt=v=>v instanceof Date?`${two(v.getUTCMonth()+1)}-${two(v.getUTCDate())}-${v.getUTCFullYear()}, ${two(v.getUTCHours())}:${two(v.getUTCMinutes())}:${two(v.getUTCSeconds())}`:(v||null);
+   const row=d.addRow([r.biz,r.tn,r.p?new Date(Date.UTC(r.p.y,r.p.m-1,r.p.d)):null,r.p?{formula:`TODAY()-C${n}`}:null,r.type,r.att,/^Cancellation/.test(r.rsn)?r.rsn:null,r.s?new Date(Date.UTC(r.s.y,r.s.m-1,r.s.d)):null,r.rsn||null,fmt(r.ex)]);
+   row.getCell(2).numFmt='0';row.getCell(3).numFmt='yyyy-mm-dd';row.getCell(8).numFmt='yyyy-mm-dd';
+  });
+  head(d);
+  d.properties.tabColor={argb:'FF7F7F7F'};d.getColumn(12).width=52;
+  d.getCell('L1').value='RAW EXPORT: do not edit. Cycle and Mail are built from this sheet.';d.getCell('L1').font={bold:true};
+  // Sheet1
+  const s=o.addWorksheet('Cycle');
+  s.columns=[18,34,14,18,34].map(width=>({width}));
+  s.addRow(['Tracking Number','Type','Scan me','Tracking Number','Type']);
+  const rank=Object.fromEntries(TYPES.map((t,i)=>[t[0],i]));
+  const sorted=rows.map((r,i)=>[r,i]).sort((a,b)=>(rank[a[0].c.trim()]??.5)-(rank[b[0].c.trim()]??.5)||a[1]-b[1]).map(x=>x[0]);
+  const N=sorted.length;
+  const retTypes=[...new Set(rows.map(r=>r.c.trim()).filter(k=>!(k in rank)))];
+  sorted.forEach((r,i)=>{
+   const n=i+2;
+   const row=s.addRow([r.tn,r.c,null,
+    {formula:`IF(C${n}="","",--SUBSTITUTE(TRIM(RIGHT(C${n},LOOKUP(9,1/(ISNUMBER(--RIGHT(C${n},ROW($1:$10)))),ROW($1:$10)))),"-",""))`},
+    {formula:`IF(D${n}="","",VLOOKUP(D${n},A:B,2,0))`}]);
+   row.getCell(1).numFmt='0';row.getCell(4).numFmt='0';
+  });
+  head(s);
+  s.getColumn(7).width=50;s.getColumn(8).width=10;
+  const hc=(c,v)=>{c.value=v;c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}};
+  hc(s.getCell('G1'),'HOW TO USE THIS SHEET');hc(s.getCell('H1'),'');
+  ['1. Scan the shipment in column C (Scan me)','2. Column D shows the tracking number','3. Column E shows its Type (the colour tells you where it goes)','4. Columns A and B are today’s cycle list'].forEach((x,i)=>{s.getCell(`G${i+2}`).value=x});
+  hc(s.getCell('G7'),'TYPE');hc(s.getCell('H7'),'COUNT');
+  const present=TYPES.filter(t=>rows.some(r=>r.c.trim()===t[0])).concat(retTypes.map(n=>[n,RET[0],RET[1]]));
+  present.forEach(([name,bg,fg],i)=>{
+   const r=8+i,a=s.getCell(`G${r}`);
+   a.value=name;a.font={bold:true,color:{argb:'FF'+fg}};a.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+bg}};
+   s.getCell(`H${r}`).value={formula:`COUNTIF($B:$B,G${r})`};
+  });
+  const tr=8+present.length;
+  s.getCell(`G${tr}`).value='TOTAL';s.getCell(`H${tr}`).value={formula:`SUM(H8:H${tr-1})`};
+  s.getCell(`G${tr}`).font={bold:true};s.getCell(`H${tr}`).font={bold:true};
+  s.properties.tabColor={argb:'FFE30613'};
+  let pr=1;
+  TYPES.forEach(([name,bg,fg])=>{
+   const style={font:{bold:true,color:{argb:'FF'+fg}},fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FF'+bg},bgColor:{argb:'FF'+bg}}};
+   s.addConditionalFormatting({ref:`A2:B${N+1}`,rules:[{type:'expression',priority:pr++,formulae:[`TRIM($B2)="${name}"`],style}]});
+   s.addConditionalFormatting({ref:`C2:E${N+1}`,rules:[{type:'expression',priority:pr++,formulae:[`TRIM($E2)="${name}"`],style}]});
+  });
+  retTypes.forEach(name=>{
+   const style={font:{bold:true,color:{argb:'FF'+RET[1]}},fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FF'+RET[0]},bgColor:{argb:'FF'+RET[0]}}};
+   const q=name.replace(/"/g,'""');
+   s.addConditionalFormatting({ref:`A2:B${N+1}`,rules:[{type:'expression',priority:pr++,formulae:[`TRIM($B2)="${q}"`],style}]});
+   s.addConditionalFormatting({ref:`C2:E${N+1}`,rules:[{type:'expression',priority:pr++,formulae:[`TRIM($E2)="${q}"`],style}]});
+  });
+  // Sheet2
+  const t=o.addWorksheet('Mail');
+  t.columns=[{width:18},{width:14}];
+  t.addRow(['Tracking Number','Feedback ']);
+  wp.forEach(r=>{const x=t.addRow([r.tn,'WP 48 H']);x.getCell(1).numFmt='0'});
+  sla.forEach(r=>{const x=t.addRow([r.tn,'SLA']);x.getCell(1).numFmt='0'});
+  head(t);
+  t.properties.tabColor={argb:'FF1F4E79'};t.getColumn(4).width=58;
+  ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
+
+  o.views=[{x:0,y:0,width:12000,height:20000,firstSheet:0,activeTab:1,visibility:'visible'}];
+  const buf=await o.xlsx.writeBuffer();
+  out={buf:new Uint8Array(buf),name:`Cycle_${two(now.getMonth()+1)}-${two(now.getDate())}.xlsx`};
+  // preview
+  const cnt={};rows.forEach(r=>{const k=r.c.trim();cnt[k]=(cnt[k]||0)+1});
+  const g=$('grid');g.textContent='';
+  TYPES.map(t=>t[0]).concat(retTypes).forEach(name=>{
+   if(!cnt[name])return;
+   const t=TYPES.find(x=>x[0]===name);
+   const bg=t?t[1]:RET[0],fg=t?t[2]:RET[1];
+   const c=document.createElement('div');c.className='chip';c.style.background='#'+bg;c.style.color='#'+fg;
+   const b=document.createElement('b');b.textContent=cnt[name];
+   const s=document.createElement('span');s.textContent=name;
+   c.append(b,s);g.append(c);
+  });
+  $('stTotal').textContent=rows.length;
+  $('stDate').textContent=`${two(now.getDate())}-${two(now.getMonth()+1)}-${now.getFullYear()}`;
+  $('stMail').textContent=(wp.length+sla.length)?`WP 48 H ${wp.length} · SLA ${sla.length}`:'مفيش حاجة';
+  $('res').hidden=false;say('');
+ }catch(e){say('مقدرناش نقرا الملف: '+(e&&e.message||e),1)}
+}
+$('f').addEventListener('change',e=>{const f=e.target.files[0];if(f)run(f)});
+const dz=$('drop');
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)run(f)});
+$('dl').addEventListener('click',()=>{
+ if(!out)return;
+ try{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([out.buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=out.name;document.body.append(a);a.click();a.remove();
+  say('بدأ تنزيل '+out.name);
+ }catch(e){say('التنزيل ماحصلش: '+(e&&e.message||''),1)}
+});
+}
+</script>
+<script>
+(function () {
+  var msgEl = document.getElementById('msg');
+  function fail(why) {
+    if (msgEl) { msgEl.className = 'msg err'; msgEl.textContent = 'الصفحة ماحمّلتش صح. اعمل ريفريش، ولو المشكلة كملت قول لـ Ali. (' + why + ')'; }
+  }
+  function load() {
+    var parts = ['lib1.txt', 'lib2.txt'];
+    Promise.all(parts.map(function (p) { return fetch(p, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(p + ' ' + r.status); return r.text(); }); }))
+      .then(function (chunks) {
+        var b64 = chunks.join('').replace(/\s+/g, '');
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      })
+      .then(function (code) {
+        var url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+        var tag = document.createElement('script');
+        tag.src = url;
+        tag.onload = function () { initApp(); };
+        tag.onerror = function () { fail('lib'); };
+        document.head.appendChild(tag);
+      })
+      .catch(function (e) { fail(e && e.message ? e.message : 'load'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+})();
+</script>
+
+
+</body>
+</html>
