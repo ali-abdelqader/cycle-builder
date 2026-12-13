@@ -161,6 +161,7 @@ footer{border-top:1px solid var(--line);background:var(--card)}
         <div class="sum-meta">
           <div><span class="k">تاريخ السايكل</span><span class="v" id="stDate">—</span></div>
           <div><span class="k">قائمة الميل</span><span class="v ltr" id="stMail">—</span></div>
+          <div><span class="k">Empty Location</span><span class="v ltr" id="stEmpty">—</span></div>
         </div>
       </div>
       <h2>التوزيع بالنوع</h2>
@@ -241,16 +242,24 @@ async function run(file){
   const need=['Business','Tracking Number','Picked-Up Date','Type','Number Of attempts','Scheduled At','Exception Reason','Exception time'];
   const miss=need.filter(k=>!hdr[k]);
   if(miss.length)return say('الملف ناقصه أعمدة: '+miss.join('، ')+'. اتأكد إنه إكسبورت الـ Deliveries من بوسطه.',1);
+  const hdrL={};Object.keys(hdr).forEach(k=>{hdrL[k.toLowerCase()]=hdr[k]});
+  const locI=hdrL['location inside hub']||null;
   const rows=[];
   ws.eachRow((r,n)=>{
    if(n===1)return;
    const g=k=>{const v=r.getCell(hdr[k]).value;return v&&typeof v==='object'&&!(v instanceof Date)&&v.result!==undefined?v.result:v};
    const tn=Number(g('Tracking Number'));if(!tn)return;
    const o={biz:g('Business'),tn,pu:g('Picked-Up Date'),type:String(g('Type')||'').trim(),att:Number(g('Number Of attempts'))||0,sc:g('Scheduled At'),rsn:String(g('Exception Reason')||''),ex:g('Exception time')};
-   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;const k=mk(o);o.conv=o.type!=='RTO'&&(k==='Cancel'||(k==='Wrong Phone'&&!!o.e&&NOW-o.e.ts>=48*36e5));o.c=cls(o);
+   const lv=locI?r.getCell(locI).value:null;
+   const lv2=lv&&typeof lv==='object'&&!(lv instanceof Date)&&lv.result!==undefined?lv.result:lv;
+   o.loc=locI?String(lv2==null?'':lv2).trim():'';
+   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;
+   o.el=!!locI&&!!o.s&&o.s.day>TD&&!o.loc&&o.type!=='RTO';
+   const k=mk(o);o.conv=o.type!=='RTO'&&(k==='Cancel'||(k==='Wrong Phone'&&!!o.e&&NOW-o.e.ts>=48*36e5));o.c=cls(o);
    rows.push(o);
   });
   if(!rows.length)return say('الملف مفيهوش شحنات.',1);
+  const el=rows.filter(r=>r.el);
   const mail=rows.filter(r=>r.conv);
   const mailSet=new Set(mail.map(r=>r.tn));
   const wp=mail.filter(r=>mk(r)==='Wrong Phone');
@@ -324,6 +333,18 @@ async function run(file){
   t.properties.tabColor={argb:'FF1F4E79'};t.getColumn(4).width=58;
   ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','Cancel 48 H = any cancellation on a SEND shipment (the scan turns it into RTO)','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.','These rows are already RTO: the 48-hour scan turns them into RTO, so they show as RTO in Cycle.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
 
+  // Empty Location tab
+  const e=o.addWorksheet('Empty Location');
+  e.columns=[{width:18},{width:20},{width:16},{width:26}];
+  e.addRow(['Tracking Number','Type','Scheduled At','Business']);
+  el.slice().sort((a,b)=>a.s.day-b.s.day||a.tn-b.tn).forEach(r=>{
+   const x=e.addRow([r.tn,r.type||'',new Date(Date.UTC(r.s.y,r.s.m-1,r.s.d)),r.biz||'']);
+   x.getCell(1).numFmt='0';x.getCell(3).numFmt='yyyy-mm-dd';
+  });
+  head(e);
+  e.properties.tabColor={argb:'FF312E81'};e.getColumn(6).width=62;
+  ['EMPTY LOCATION','Scheduled after today with no location inside the hub','Information only: these rows still appear in the cycle and in the mail list as usual.','Type RTO rows are excluded: they stay RTO in the normal flow.','If the export has no Location Inside Hub column, this tab stays empty.'].forEach((x,i)=>{const c=e.getCell(`F${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
+
   o.views=[{x:0,y:0,width:12000,height:20000,firstSheet:0,activeTab:1,visibility:'visible'}];
   const buf=await o.xlsx.writeBuffer();
   out={buf:new Uint8Array(buf),name:`Cycle_${two(now.getMonth()+1)}-${two(now.getDate())}.xlsx`};
@@ -341,6 +362,7 @@ async function run(file){
   });
   $('stTotal').textContent=rows.length;
   $('stDate').textContent=`${two(now.getDate())}-${two(now.getMonth()+1)}-${now.getFullYear()}`;
+  $('stEmpty').textContent=locI?el.length:'—';
   $('stMail').textContent=(mail.length+sla.length)?`WP 48 H ${wp.length} · Cancel 48 H ${cn.length} · SLA ${sla.length}`:'مفيش حاجة';
   $('res').hidden=false;say('');
  }catch(e){say('مقدرناش نقرا الملف: '+(e&&e.message||e),1)}
