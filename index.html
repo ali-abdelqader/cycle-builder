@@ -216,10 +216,11 @@ function pd(v){
 const now=new Date();
 const TD=dn(now.getFullYear(),now.getMonth()+1,now.getDate());
 const NOW=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),now.getMinutes());
+function mk(r){return /cancel/i.test(r.rsn)?'Cancel':(/wrong phone/i.test(r.rsn)?'Wrong Phone':'')}
 function cls(r){
  if(r.type==='RTO')return'RTO';
- if(/cancel/i.test(r.rsn))return'Cancel';
- if(/wrong phone/i.test(r.rsn))return'Wrong Phone';
+ if(r.conv)return'RTO';
+ const k=mk(r);if(k)return k;
  if(r.type&&!FWD.includes(r.type.toUpperCase()))return r.type;
  if(r.age!=null&&r.age>=8&&r.att===0)return PARK;
  if(!r.s||r.s.day<=TD)return'Missed';
@@ -246,13 +247,15 @@ async function run(file){
    const g=k=>{const v=r.getCell(hdr[k]).value;return v&&typeof v==='object'&&!(v instanceof Date)&&v.result!==undefined?v.result:v};
    const tn=Number(g('Tracking Number'));if(!tn)return;
    const o={biz:g('Business'),tn,pu:g('Picked-Up Date'),type:String(g('Type')||'').trim(),att:Number(g('Number Of attempts'))||0,sc:g('Scheduled At'),rsn:String(g('Exception Reason')||''),ex:g('Exception time')};
-   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;o.c=cls(o);
+   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;o.conv=o.type!=='RTO'&&!!mk(o)&&!!o.e&&NOW-o.e.ts>=48*36e5;o.c=cls(o);
    rows.push(o);
   });
   if(!rows.length)return say('الملف مفيهوش شحنات.',1);
-  const wp=rows.filter(r=>r.type!=='RTO'&&/wrong phone/i.test(r.rsn)&&r.e&&NOW-r.e.ts>=48*36e5);
-  const wpSet=new Set(wp.map(r=>r.tn));
-  const sla=rows.filter(r=>r.type!=='RTO'&&r.age!=null&&r.age>=8&&r.att>=1&&!wpSet.has(r.tn));
+  const mail=rows.filter(r=>r.conv);
+  const mailSet=new Set(mail.map(r=>r.tn));
+  const wp=mail.filter(r=>mk(r)==='Wrong Phone');
+  const cn=mail.filter(r=>mk(r)==='Cancel');
+  const sla=rows.filter(r=>r.type!=='RTO'&&r.age!=null&&r.age>=8&&r.att>=1&&!mailSet.has(r.tn));
 
   const o=new ExcelJS.Workbook();o.calcProperties={fullCalcOnLoad:true};
   // Deliveries
@@ -315,10 +318,11 @@ async function run(file){
   t.columns=[{width:18},{width:14}];
   t.addRow(['Tracking Number','Feedback ']);
   wp.forEach(r=>{const x=t.addRow([r.tn,'WP 48 H']);x.getCell(1).numFmt='0'});
+  cn.forEach(r=>{const x=t.addRow([r.tn,'Cancel 48 H']);x.getCell(1).numFmt='0'});
   sla.forEach(r=>{const x=t.addRow([r.tn,'SLA']);x.getCell(1).numFmt='0'});
   head(t);
   t.properties.tabColor={argb:'FF1F4E79'};t.getColumn(4).width=58;
-  ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
+  ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','Cancel 48 H = cancellation, 48 hours or more','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.','These rows are already RTO: the 48-hour scan turns them into RTO, so they show as RTO in Cycle.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
 
   o.views=[{x:0,y:0,width:12000,height:20000,firstSheet:0,activeTab:1,visibility:'visible'}];
   const buf=await o.xlsx.writeBuffer();
@@ -337,7 +341,7 @@ async function run(file){
   });
   $('stTotal').textContent=rows.length;
   $('stDate').textContent=`${two(now.getDate())}-${two(now.getMonth()+1)}-${now.getFullYear()}`;
-  $('stMail').textContent=(wp.length+sla.length)?`WP 48 H ${wp.length} · SLA ${sla.length}`:'مفيش حاجة';
+  $('stMail').textContent=(mail.length+sla.length)?`WP 48 H ${wp.length} · Cancel 48 H ${cn.length} · SLA ${sla.length}`:'مفيش حاجة';
   $('res').hidden=false;say('');
  }catch(e){say('مقدرناش نقرا الملف: '+(e&&e.message||e),1)}
 }
