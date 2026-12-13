@@ -247,7 +247,7 @@ async function run(file){
    const g=k=>{const v=r.getCell(hdr[k]).value;return v&&typeof v==='object'&&!(v instanceof Date)&&v.result!==undefined?v.result:v};
    const tn=Number(g('Tracking Number'));if(!tn)return;
    const o={biz:g('Business'),tn,pu:g('Picked-Up Date'),type:String(g('Type')||'').trim(),att:Number(g('Number Of attempts'))||0,sc:g('Scheduled At'),rsn:String(g('Exception Reason')||''),ex:g('Exception time')};
-   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;o.conv=o.type!=='RTO'&&!!mk(o)&&!!o.e&&NOW-o.e.ts>=48*36e5;o.c=cls(o);
+   o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;const k=mk(o);o.conv=o.type!=='RTO'&&(k==='Cancel'||(k==='Wrong Phone'&&!!o.e&&NOW-o.e.ts>=48*36e5));o.c=cls(o);
    rows.push(o);
   });
   if(!rows.length)return say('الملف مفيهوش شحنات.',1);
@@ -322,7 +322,7 @@ async function run(file){
   sla.forEach(r=>{const x=t.addRow([r.tn,'SLA']);x.getCell(1).numFmt='0'});
   head(t);
   t.properties.tabColor={argb:'FF1F4E79'};t.getColumn(4).width=58;
-  ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','Cancel 48 H = cancellation, 48 hours or more','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.','These rows are already RTO: the 48-hour scan turns them into RTO, so they show as RTO in Cycle.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
+  ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','Cancel 48 H = any cancellation on a SEND shipment (the scan turns it into RTO)','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.','These rows are already RTO: the 48-hour scan turns them into RTO, so they show as RTO in Cycle.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
 
   o.views=[{x:0,y:0,width:12000,height:20000,firstSheet:0,activeTab:1,visibility:'visible'}];
   const buf=await o.xlsx.writeBuffer();
