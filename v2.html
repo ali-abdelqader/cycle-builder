@@ -112,9 +112,9 @@ button,input,select{font:inherit;color:inherit}
 .filters select,.filters input[type=search]{
   border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:#fff;font-size:13px;max-width:210px
 }
-.filters input[type=search]{min-width:230px;flex:1 1 240px;max-width:380px}
+.filters input[type=search]{min-width:170px;flex:0 1 200px;max-width:280px}
 .filters select.on{border-color:var(--red);background:var(--red-tint)}
-.f-count{font-size:12px;color:var(--muted);margin-inline-start:auto;white-space:nowrap}
+.f-count{font-size:12px;color:var(--muted);white-space:nowrap;padding-inline-start:2px}
 .f-count b{color:var(--ink)}
 .activefilters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:-2px 0 12px}
 .af{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 5px 3px 10px;font-size:12.5px;box-shadow:var(--shadow)}
@@ -470,33 +470,70 @@ function recompute(){
 }
 
 /* ---------- column detection ---------- */
-const RE={
-  hub:[/^hub(\s*name)?$/i,/hub/i,/branch/i,/station/i],
-  zone:[/^zone$/i,/^zone\b/i,/area/i,/district/i,/region/i],
-  courier:[/^delivery agent$/i,/agent/i,/courier/i,/driver/i,/rider/i],
-  status:[/^status$/i,/status/i],
-  city:[/^city$/i,/^governorate$/i],
-  loc:[/^location inside hub$/i,/location inside/i]
+const DIMSPEC={
+  hub:{label:'Hub',cands:['hub','hub name','pickup hub','delivery hub','hub code','branch','branch name','station','station name']},
+  zone:{label:'Zone',cands:['zone','zone name','area','area name','district','region','city','governorate']},
+  courier:{label:'Courier',cands:['delivery agent','agent name','agent','courier name','courier','driver name','driver','rider','assigned agent']},
+  status:{label:'Status',cands:['status','order status','shipment status','current status','delivery status','status name'],noBool:true},
+  city:{label:'City',cands:['city','governorate','town']},
+  loc:{label:'Location Inside Hub',cands:['location inside hub','inside hub location','hub location','location in hub']}
 };
+const norm=h=>String(h==null?'':h).toLowerCase().replace(/[_\-\/]+/g,' ').replace(/\s+/g,' ').trim();
+const BOOLVALS=new Set(['true','false','yes','no','0','1','y','n']);
+function samplesOf(col){
+  const v=(S.samples&&S.samples[col])||[];
+  return v.map(x=>String(x==null?'':x).trim()).filter(x=>x!=='');
+}
+function columnUsable(col,spec){
+  const vals=samplesOf(col);
+  if(!vals.length)return false;                      // nothing in it
+  if(spec&&spec.noBool){
+    const uniq=[...new Set(vals.map(v=>v.toLowerCase()))];
+    if(uniq.length&&uniq.every(v=>BOOLVALS.has(v)))return false;  // TRUE/FALSE column
+  }
+  return true;
+}
+function pickColumn(cands,spec,used){
+  const cols=S.hdr.filter(h=>!(used&&used.has(h)));
+  for(const c of cands){                              // exact match first
+    const k=norm(c);
+    const hit=cols.find(h=>norm(h)===k&&columnUsable(h,spec));
+    if(hit)return hit;
+  }
+  for(const c of cands){                              // then contains
+    const k=norm(c);
+    if(k.length<3)continue;
+    const hit=cols.find(h=>norm(h).includes(k)&&columnUsable(h,spec));
+    if(hit)return hit;
+  }
+  return '';
+}
 function detect(){
   const h=S.hdr;
-  const find=(list,excl=[])=>h.find(x=>list.some(re=>re.test(x))&&!excl.includes(x))||'';
-  const loc=find(RE.loc);
+  const used=new Set();
+  const take=(key)=>{
+    const spec=DIMSPEC[key];
+    const col=pickColumn(spec.cands,spec,used);
+    if(col)used.add(col);
+    return col;
+  };
+  const exact=(names)=>{
+    for(const n of names){const f=h.find(x=>norm(x)===norm(n));if(f&&!used.has(f)){used.add(f);return f}}
+    return '';
+  };
+  const business=exact(['Business','Merchant','Business Name'])||pickColumn(['business','merchant'],null,used);
+  const type=exact(['Type','Shipment Type','Order Type']);
+  const reason=exact(['Exception Reason','Reason','Exception']);
+  const pickup=exact(['Picked-Up Date','Picked Up Date','Pickup Date']);
+  const sched=exact(['Scheduled At','Scheduled Date','Schedule Date']);
   S.dims={
-    loc,
-    business:h.includes('Business')?'Business':find([/^business$/i,/merchant/i]),
-    type:h.includes('Type')?'Type':find([/^type$/i]),
-    reason:h.includes('Exception Reason')?'Exception Reason':find([/exception reason/i]),
-    hub:find([/^hub(\s*name)?$/i], [loc])||find([/branch/i,/station/i], [loc]),
-    zone:find([/^zone$/i,/^zone\b/i], [loc]),
-    courier:find(RE.courier, [loc]),
-    status:find(RE.status, [loc]),
-    city:find(RE.city, [loc]),
-    pickup:h.includes('Picked-Up Date')?'Picked-Up Date':'',
-    sched:h.includes('Scheduled At')?'Scheduled At':''
+    business,type,reason,pickup,sched,
+    loc:take('loc'),hub:take('hub'),zone:take('zone'),courier:take('courier'),status:take('status'),city:take('city')
   };
   if(S.dims.zone===S.dims.hub)S.dims.zone='';
   if(S.dims.courier===S.dims.hub||S.dims.courier===S.dims.zone)S.dims.courier='';
+  if(S.dims.city===S.dims.zone)S.dims.city='';
+  S.missingDims=Object.keys(DIMSPEC).filter(k=>!S.dims[k]).map(k=>({key:k,label:DIMSPEC[k].label,looked:DIMSPEC[k].cands.slice(0,4).join(', ')}));
   S.groupBy=S.dims.hub||S.dims.zone||S.dims.business||S.dims.status||S.dims.courier||'';
 }
 
@@ -512,20 +549,31 @@ async function parseFile(file){
   const miss=need.filter(k=>!hdr[k]);
   if(miss.length)throw new Error('Missing columns: '+miss.join(', ')+'. Check that this is the Deliveries export from Bosta.');
   S.hdr=order;
-  detect();
-  const rows=[]; let dropped=0;
+  // pass 1: keep the raw values and a small sample per column, so the column matcher can judge real content
+  const raw=[]; let dropped=0;
+  const samples={};
   ws.eachRow((r,n)=>{
     if(n===1)return;
-    const raw={};
-    const gv=k=>{const v=r.getCell(hdr[k]).value;return v&&typeof v==='object'&&!(v instanceof Date)&&v.result!==undefined?v.result:v};
-    for(const k of order){const v=gv(k);raw[k]=v instanceof Date?new Date(v.getTime()):v}
-    const tn=Number(gv('Tracking Number'));
-    if(!tn){dropped++;return}
-    const o={raw,tn,biz:gv('Business'),pu:gv('Picked-Up Date'),type:String(gv('Type')||'').trim(),att:Number(gv('Number Of attempts'))||0,sc:gv('Scheduled At'),rsn:String(gv('Exception Reason')||''),ex:gv('Exception time')};
-    const lv=S.dims.loc?gv(S.dims.loc):null;
-    o.loc=S.dims.loc?String(lv==null?'':lv).trim():'';
-    o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);
-    rows.push(o);
+    const o={}; const gv=k=>{const v=r.getCell(hdr[k]).value;return v&&typeof v==='object'&&!(v instanceof Date)&&v.result!==undefined?v.result:v};
+    for(const k of order){
+      const v=gv(k);
+      o[k]=v instanceof Date?new Date(v.getTime()):v;
+      const arr=samples[k]||(samples[k]=[]);
+      if(arr.length<40&&v!=null&&v!=='')arr.push(v);
+    }
+    if(!Number(gv('Tracking Number'))){dropped++;return}
+    raw.push(o);
+  });
+  S.samples=samples;
+  detect();
+  // pass 2: the rows the dashboard uses
+  const rows=raw.map(o=>{
+    const gv=k=>o[k];
+    const lv=S.dims.loc?o[S.dims.loc]:null;
+    const row={raw:o,tn:Number(o['Tracking Number']),biz:o['Business'],pu:o['Picked-Up Date'],type:String(o['Type']||'').trim(),att:Number(o['Number Of attempts'])||0,sc:o['Scheduled At'],rsn:String(o['Exception Reason']||''),ex:o['Exception time']};
+    row.loc=S.dims.loc?String(lv==null?'':lv).trim():'';
+    row.p=pd(row.pu);row.s=pd(row.sc);row.e=pd(row.ex);
+    return row;
   });
   if(!rows.length)throw new Error('No shipments in this file.');
   return {rows,dropped};
@@ -664,19 +712,19 @@ function renderFilters(){
   mkSel('Reason',d.reason,dist(d.reason));
   mkSel('Status',d.status,dist(d.status));
   const q=document.createElement('input');
-  q.type='search';q.placeholder='Search tracking no. or business';
+  q.type='search';q.placeholder='Search tracking no.';
   q.value=S.f.q;
   let t=null;
   q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{S.f.q=q.value.trim();refresh(true)},220)});
   wrap.prepend(q);
   const reset=document.createElement('button');
-  reset.type='button';reset.className='btn ghost sm';reset.textContent='Clear filters';
-  reset.addEventListener('click',()=>{S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};renderFilters();refresh()});
-  wrap.append(reset);
   const fc=document.createElement('span');
   fc.className='f-count';
   fc.innerHTML=`<b>${num(S.view.length)}</b> of <b>${num(S.rows.length)}</b> shipments`;
   wrap.append(fc);
+  reset.type='button';reset.className='btn ghost sm';reset.textContent='Clear filters';
+  reset.addEventListener('click',()=>{S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};renderFilters();refresh()});
+  wrap.append(reset);
 }
 
 /* ---------- render: pivot ---------- */
@@ -685,7 +733,7 @@ function renderPivot(){
   if(!sel.options.length){
     const dims=[['hub','Hub'],['zone','Zone'],['courier','Courier'],['business','Business'],['status','Status'],['type','Type'],['reason','Reason'],['city','City']];
     let html='';
-    dims.forEach(([k,label])=>{if(S.dims[k])html+=`<option value="${esc(S.dims[k])}">${label} (${esc(S.dims[k])})</option>`});
+    dims.forEach(([k,label])=>{if(colHasData(S.dims[k]))html+=`<option value="${esc(S.dims[k])}">${label} (${esc(S.dims[k])})</option>`});
     const rest=S.hdr.filter(h=>!Object.values(S.dims).includes(h));
     html+='<optgroup label="Any column in the export">'+rest.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join('')+'</optgroup>';
     sel.innerHTML=html;
@@ -752,14 +800,19 @@ function renderCauses(){
   bars($('ages'),items.filter(i=>i.n));
 }
 /* ---------- render: rows table ---------- */
+function colHasData(col){
+  if(!col)return false;
+  return S.rows.some(o=>{const v=o.raw[col];return v!=null&&String(v).trim()!==''});
+}
 function rowCols(){
   const d=S.dims;
   const c=[['tn','Tracking Number'],['bucket','Cycle'],['type','Type'],['biz','Business']];
-  if(d.hub)c.push(['hub','Hub']);
-  if(d.zone)c.push(['zone','Zone']);
-  if(d.courier)c.push(['courier','Courier']);
-  if(d.status)c.push(['status','Status']);
-  c.push(['age','Age'],['att','Attempts'],['sched','Scheduled At'],['reason','Reason']);
+  if(colHasData(d.hub))c.push(['hub','Hub']);
+  if(colHasData(d.zone))c.push(['zone','Zone']);
+  if(colHasData(d.courier))c.push(['courier','Courier']);
+  if(colHasData(d.status))c.push(['status','Status']);
+  c.push(['age','Age'],['att','Attempts'],['sched','Scheduled At']);
+  if(colHasData(d.reason))c.push(['reason','Reason']);
   (S.extraCols||[]).forEach(col=>{if(!c.some(x=>x[0]===col)&&!Object.values(S.dims).includes(col))c.push([col,col])});
   return c;
 }
@@ -875,7 +928,8 @@ function renderMail(){
 function renderQuality(){
   const d=S.dims;
   const unknown=[...new Set(S.rows.map(o=>o.type).filter(t=>t&&t!=='RTO'&&!FWD.includes(t.toUpperCase())))];
-  const missing=[['Location Inside Hub',d.loc],['Hub / Branch',d.hub],['Zone',d.zone],['Courier / Agent',d.courier],['Status',d.status]].filter(x=>!x[1]).map(x=>x[0]);
+  const missing=(S.missingDims||[]).map(m=>m.label);
+  const missingNote=missing.length?(S.missingDims||[]).map(m=>`${m.label} (looked for ${m.looked})`).join(' · '):'all optional columns present';
   S.qualityItems=[];
   const item=(label,val,note,tone)=>{
     S.qualityItems.push({label,val,note});
@@ -897,7 +951,8 @@ function renderQuality(){
   h+=item('Unreadable Exception time',num(S.badEX),'the WP 48 H rule cannot run on these rows',S.badEX?'warn':'ok');
   h+=item('Duplicate tracking numbers',num(S.dupN),'these rows are counted twice',S.dupN?'warn':'ok');
   h+=item('Unrecognised Type values',num(unknown.length),unknown.length?unknown.join(' · '):'every Type is recognised','');
-  h+=item('Optional columns missing',num(missing.length),missing.length?missing.join(' · '):'all optional columns present',missing.length?'warn':'ok');
+  h+=item('Optional columns not found',num(missing.length),missingNote,missing.length?'warn':'ok');
+  h+=item('Header names in the export',num(S.hdr.length),S.hdr.slice(0,14).join(' · ')+(S.hdr.length>14?' · …':''),null);
   const issues=(S.dropped?1:0)+(S.badPU?1:0)+(S.noPU?1:0)+(S.badSC?1:0)+(S.noSC?1:0)+(S.badEX?1:0)+(S.dupN?1:0)+(unknown.length?1:0)+(missing.length?1:0);
   const tq=$('tQuality');
   if(tq){tq.textContent=issues?issues:'';tq.className='cnt'+(issues?' warn':'');tq.title=issues?`${issues} things to look at`:'nothing to flag';}
