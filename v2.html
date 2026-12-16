@@ -112,6 +112,12 @@ button,input,select{font:inherit;color:inherit}
 .filters select.on{border-color:var(--red);background:var(--red-tint)}
 .f-count{font-size:12px;color:var(--muted);margin-inline-start:auto;white-space:nowrap}
 .f-count b{color:var(--ink)}
+.activefilters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:-2px 0 12px}
+.af{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 5px 3px 10px;font-size:12.5px;box-shadow:var(--shadow)}
+.af b{font-weight:750}
+.af .lbl{color:var(--muted)}
+.af button{border:0;background:var(--panel);border-radius:50%;width:19px;height:19px;line-height:1;cursor:pointer;color:var(--muted);font-size:14px;padding:0}
+.af button:hover{background:var(--red-tint);color:var(--red)}
 /* tabs */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
 .tab{
@@ -189,7 +195,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
     <span class="sep"></span>
     <span class="product">Cycle Builder</span>
     <span class="badge">V2</span>
-    <span class="top-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>بيتحسب على جهازك</span>
+    <span class="top-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>الحساب كله على جهازك</span>
   </div>
 </header>
 
@@ -197,24 +203,24 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
   <div id="libwait" class="card" style="padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--muted)">بنجهّز الأداة…</div>
 
   <section id="intro">
-    <p class="lede">ارمي إكسبورت الـ Deliveries من بوسطه. هتشوف السايكل قدامك قبل ما تنزّله: كل رقم تدوس عليه يفتح الشحنات اللي وراه، تفلتر، وتشوف سبب كل رقم. وملف السايكل بينزل زي ما هو بنفس القواعد.</p>
+    <p class="lede">ارفع إكسبورت الـ Deliveries من بوسطه، وشوف السايكل قدامك قبل ما تنزّله. تدوس على أي رقم يفتحلك الشحنات اللي جواه، وتفلتر براحتك، وتعرف كل رقم سببه إيه. وملف السايكل بينزل من هنا بنفس القواعد.</p>
     <label class="drop" id="drop">
       <input type="file" id="f" accept=".xlsx" hidden>
       <span class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg></span>
-      <b>اسحب ملف الإكسبورت هنا</b>
+      <b>ارمي الملف هنا</b>
       <span class="sub">أو دوس واختار ملف <span class="mono">.xlsx</span> من جهازك</span>
     </label>
     <div class="card" style="padding:14px;margin-top:14px">
-      <h3 class="sec">اللي اتغير عن النسخة القديمة</h3>
+      <h3 class="sec">إيه الجديد</h3>
       <div class="grid2" style="font-size:12.5px;color:var(--body)">
-        <div>• كل رقم وكل نوع شيب قابل للدوس — يفتح الشحنات نفسها في جدول.</div>
-        <div>• فلاتر حقيقية: تاريخ، بيزنس، هاب، زون، مندوب، نوع، حالة.</div>
-        <div>• قواعد السايكل بقت قابلة للتعديل (أيام الـ SLA، ساعات الـ WP).</div>
-        <div>• توزيع حسب أي عمود في الإكسبورت، ودوس على الخلية تفلتر.</div>
-        <div>• سبب كل رقم: أكتر أسباب الاستثناء وأعمار الشحنات.</div>
-        <div>• تقرير جودة للملف: صفوف مش مقروءة، تواريخ غلط، تكرار.</div>
+        <div>• تدوس على أي رقم أو نوع، يفتحلك شحناته لوحده.</div>
+        <div>• فلاتر: بيزنس، هاب، زون، مندوب، نوع، سبب، حالة، وبحث.</div>
+        <div>• تغيّر أيام الـ SLA وساعات الـ WP من غير ما تلمس الكود.</div>
+        <div>• توزيع على أي عمود في الملف، وتدوس على الخانة تفلتر.</div>
+        <div>• تشوف سبب كل رقم: أشهر أسباب الاستثناء وأعمار الشحنات.</div>
+        <div>• فحص للملف: صفوف ناقصة، تواريخ غلط، أرقام مكررة.</div>
       </div>
-      <p class="note">نفس ملف السايكل بينزل من هنا بنفس الشيتات والألوان والقواعد — مفيش داتا بتطلع على أي سيرفر.</p>
+      <p class="note">ملف السايكل بينزل من هنا زي الأول، بنفس الشيتات والألوان والقواعد. ومفيش داتا بتطلع على أي سيرفر.</p>
     </div>
   </section>
 
@@ -224,10 +230,10 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
     <div class="card toolbar">
       <div class="file-chip"><b id="fname">—</b><span id="fmeta" class="ltr"></span></div>
       <label class="field">تاريخ السايكل <input type="date" id="cycleDate"></label>
-      <button class="btn ghost sm" id="btnReset" type="button">ملف تاني</button>
+      <button class="btn ghost sm" id="btnReset" type="button">ارفع ملف تاني</button>
       <button class="btn ghost sm" id="btnRules" type="button">القواعد</button>
       <span class="spacer"></span>
-      <button class="btn" id="btnCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>CSV للعرض</button>
+      <button class="btn" id="btnCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>نزّل CSV</button>
       <button class="btn primary" id="btnXlsx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="xlsxLabel">نزّل ملف السايكل</span></button>
     </div>
 
@@ -235,33 +241,34 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
         <label class="field">الـ SLA بعد <input type="number" id="slaDays" min="1" max="60" step="1"> يوم</label>
         <label class="field">الـ WP بعد <input type="number" id="wpHours" min="1" max="240" step="1"> ساعة من Exception time</label>
-        <span class="note" style="margin:0">القيم الافتراضية 8 أيام و48 ساعة. أي تغيير بيعيد التصنيف فورًا على نفس الملف.</span>
-        <button class="btn ghost sm spacer" id="btnRulesReset" type="button">رجّع الافتراضي</button>
+        <span class="note" style="margin:0">الافتراضي 8 أيام و48 ساعة. أول ما تغيّر رقم، الشحنات كلها بتتحسب تاني على طول.</span>
+        <button class="btn ghost sm spacer" id="btnRulesReset" type="button">رجّع زي الأول</button>
       </div>
     </div>
 
     <div class="kpis">
-      <button class="kpi blue" id="kpiTotal" type="button"><span class="bar"></span><span class="k">إجمالي الشحنات</span><span class="n" id="kTotal">—</span><span class="s" id="kTotalSub">في الملف</span></button>
+      <button class="kpi blue" id="kpiTotal" type="button"><span class="bar"></span><span class="k">الشحنات</span><span class="n" id="kTotal">—</span><span class="s" id="kTotalSub">كل اللي في الملف</span></button>
       <button class="kpi red" id="kpiMail" type="button"><span class="bar"></span><span class="k">قائمة الميل</span><span class="n" id="kMail">—</span><span class="s" id="kMailSub">—</span></button>
-      <button class="kpi amber" id="kpiSla" type="button"><span class="bar"></span><span class="k">SLA 0 ATM</span><span class="n" id="kSla0">—</span><span class="s">8+ يوم بدون محاولة</span></button>
-      <button class="kpi green" id="kpiEmpty" type="button"><span class="bar"></span><span class="k">Empty Location</span><span class="n" id="kEmpty">—</span><span class="s" id="kEmptySub">مجدول بعد النهاردة بدون لوكيشن</span></button>
+      <button class="kpi amber" id="kpiSla" type="button"><span class="bar"></span><span class="k">SLA 0 ATM</span><span class="n" id="kSla0">—</span><span class="s">8 أيام أو أكتر ومفيش محاولة</span></button>
+      <button class="kpi green" id="kpiEmpty" type="button"><span class="bar"></span><span class="k">Empty Location</span><span class="n" id="kEmpty">—</span><span class="s" id="kEmptySub">مجدول بعد النهاردة ومفيش لوكيشن</span></button>
     </div>
 
     <div class="chips" id="chips"></div>
 
     <div class="card filters" id="filters"></div>
+    <div class="activefilters" id="activeFilters"></div>
 
     <div class="tabs" id="tabs">
       <button class="tab on" data-tab="overview" type="button">نظرة عامة</button>
       <button class="tab" data-tab="rows" type="button">الشحنات <span class="cnt" id="tRows"></span></button>
       <button class="tab" data-tab="mail" type="button">قائمة الميل <span class="cnt" id="tMail"></span></button>
-      <button class="tab" data-tab="quality" type="button">جودة الملف</button>
+      <button class="tab" data-tab="quality" type="button">فحص الملف</button>
       <button class="tab" data-tab="compare" type="button">مقارنة</button>
     </div>
 
     <section class="panel on" id="panel-overview">
       <div class="card" style="margin-bottom:12px">
-        <h3 class="sec">التوزيع حسب <span class="hint">دوس على أي خلية تفلتر الشحنات</span></h3>
+        <h3 class="sec">التوزيع حسب <span class="hint">دوس على أي خانة تشوف شحناتها</span></h3>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
           <select id="groupBy" style="border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;max-width:260px"></select>
           <span class="note" style="margin:0">إجمالي <b id="pivotN">—</b> شحنة</span>
@@ -270,7 +277,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
       </div>
       <div class="grid2">
         <div class="card">
-          <h3 class="sec">أسباب الأرقام <span class="hint" id="causeScope">كل الملف</span></h3>
+          <h3 class="sec">الأسباب <span class="hint" id="causeScope">كل الملف</span></h3>
           <div id="causes" class="cause"></div>
         </div>
         <div class="card">
@@ -282,7 +289,8 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-rows">
       <div class="card">
-        <h3 class="sec">الشحنات <span class="hint">دوس على أي صف تشوف كل بياناته</span></h3>
+        <h3 class="sec">الشحنات <span class="hint">دوس على أي صف تشوف بياناته كلها</span></h3>
+        <p class="note" id="rowsCaption" style="margin:0 0 8px"></p>
         <div class="tablewrap" id="rowsWrap"></div>
         <div class="pager" id="pager"></div>
       </div>
@@ -290,7 +298,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-mail">
       <div class="card">
-        <h3 class="sec">قائمة الميل <span class="hint">WP 48 H · Cancel 48 H · SLA — شيب واحد لكل شيبمنت</span></h3>
+        <h3 class="sec">قائمة الميل <span class="hint">WP 48 H · Cancel 48 H · SLA — كل شيبمنت في بند واحد بس</span></h3>
         <div class="tablewrap" id="mailWrap"></div>
         <div class="pager" id="mailPager"></div>
       </div>
@@ -298,16 +306,16 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-quality">
       <div class="card">
-        <h3 class="sec">جودة الملف <span class="hint">اللي بيتحسب غلط أو بيتسيب من غير ما تعرف</span></h3>
+        <h3 class="sec">فحص الملف <span class="hint">اللي بيتحسب غلط أو بيتسيب من غير ما تعرف</span></h3>
         <div id="quality"></div>
       </div>
     </section>
 
     <section class="panel" id="panel-compare">
       <div class="card">
-        <h3 class="sec">مقارنة بملف تاني <span class="hint">امبارح مقابل النهاردة، أو هاب مقابل هاب</span></h3>
+        <h3 class="sec">قارن بملف تاني <span class="hint">امبارح والنهاردة، أو هاب وهاب</span></h3>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-          <label class="btn" style="cursor:pointer"><input type="file" id="f2" accept=".xlsx" hidden>اختار ملف للمقارنة</label>
+          <label class="btn" style="cursor:pointer"><input type="file" id="f2" accept=".xlsx" hidden>اختار الملف</label>
           <span class="note" style="margin:0" id="cmpName">مفيش ملف تاني</span>
         </div>
         <div class="tablewrap" id="cmpWrap"></div>
@@ -319,14 +327,14 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 <footer>
   <div class="foot">
     <span><b>Bosta</b> · Cycle Builder <span class="ltr">v2</span></span>
-    <span>الملف بيتقرا ويتحسب جوه المتصفح بتاعك، ومفيش أي داتا بتطلع على سيرفر.</span>
+    <span>الملف بيتقرا ويتحسب جوه المتصفح، ومفيش داتا بتطلع على سيرفر.</span>
   </div>
 </footer>
 
 <div class="drawer" id="drawer">
   <div class="scrim" data-close="1"></div>
   <div class="sheet">
-    <header><span class="t" id="dTitle">شيبمنت</span><button class="btn ghost sm x" data-close="1" type="button">إغلاق</button></header>
+    <header><span class="t" id="dTitle">الشيبمنت</span><button class="btn ghost sm x" data-close="1" type="button">إغلاق</button></header>
     <div class="body" id="dBody"></div>
   </div>
 </div>
@@ -340,6 +348,8 @@ const DN=['Sunday','Monday','Tuesday','Wednesday','Thuresday','Friday','Saturday
 const DAY=864e5;
 const $=id=>document.getElementById(id);
 const two=n=>String(n).padStart(2,'0');
+const LABELS={'PICK_AND_CHOOSE':'اختيار العميل','CUSTOMER_RETURN_PICKUP':'استلام مرتجع','Wrong Phone':'رقم غلط','Cancel':'ملغي','Missed':'فايت','Tomorrow':'بكرة','Sunday':'الحد','Monday':'الاتنين','Tuesday':'التلات','Wednesday':'الأربع','Thuresday':'الخميس','Friday':'الجمعة','Saturday':'السبت'};
+const labelFor=b=>LABELS[b]||b;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>(n==null?'—':Number(n).toLocaleString('en-US'));
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -350,7 +360,7 @@ const S={
   rows:[], hdr:[], sheet:'', dropped:0, dupN:0, badPU:0, badSC:0, badEX:0, noSC:0, noPU:0,
   cfg:{slaDays:8,wpHours:48,cycleDay:0,nowTs:Date.now()},
   f:{q:'',buckets:new Set(),cols:{},empty:false,mail:false},
-  sort:{k:'',dir:1}, page:1, mailPage:1, tab:'overview', groupBy:'', view:[], cmp:null,
+  sort:{k:'',dir:1}, page:1, mailPage:1, tab:'overview', groupBy:'', view:[], cmp:null, extraCols:[],
   dims:{}, allTypes:[]
 };
 const PSIZE=60;
@@ -499,6 +509,44 @@ function audit(){
   });
 }
 /* ---------- filtering ---------- */
+function clearFilters(){S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false}}
+function activeList(){
+  const out=[];
+  if(S.f.q)out.push({k:'q',label:'بحث',val:S.f.q});
+  [...S.f.buckets].forEach(b=>out.push({k:'bucket',bucket:b,label:'السايكل',val:labelFor(b)}));
+  for(const col in S.f.cols){if(S.f.cols[col])out.push({k:'col',col,label:col,val:S.f.cols[col]})}
+  if(S.f.mail)out.push({k:'mail',label:'قائمة الميل',val:'لوحدها'});
+  if(S.f.empty)out.push({k:'empty',label:'Empty Location',val:'لوحده'});
+  return out;
+}
+function renderActive(){
+  const el=$('activeFilters');const list=activeList();
+  el.textContent='';
+  if(!list.length)return;
+  const head=document.createElement('span');
+  head.className='note';head.style.margin='0';
+  head.textContent='بتشوف:';
+  el.append(head);
+  list.forEach(it=>{
+    const d=document.createElement('span');d.className='af';
+    d.innerHTML=`<span class="lbl">${esc(it.label)}:</span><b>${esc(it.val)}</b>`;
+    const x=document.createElement('button');x.type='button';x.textContent='×';x.title='شيل الفلتر ده';
+    x.addEventListener('click',()=>{
+      if(it.k==='q')S.f.q='';
+      else if(it.k==='bucket')S.f.buckets.delete(it.bucket);
+      else if(it.k==='col')delete S.f.cols[it.col];
+      else if(it.k==='mail')S.f.mail=false;
+      else if(it.k==='empty')S.f.empty=false;
+      if(it.k==='col'||it.k==='bucket')S.extraCols=[];
+      refresh();
+    });
+    d.append(x);el.append(d);
+  });
+  const all=document.createElement('button');
+  all.type='button';all.className='btn ghost sm';all.textContent='امسح الكل';
+  all.addEventListener('click',()=>{clearFilters();S.extraCols=[];refresh()});
+  el.append(all);
+}
 function keyVals(o){
   const d=S.dims;
   return [o.tn,o.biz,o.rsn,o.type,o.loc,d.hub?o.raw[d.hub]:'',d.zone?o.raw[d.zone]:'',d.courier?o.raw[d.courier]:'',d.city?o.raw[d.city]:''];
@@ -523,13 +571,13 @@ function renderTop(){
   const sla0=S.rows.filter(o=>o.bucket===PARK).length;
   const empty=S.rows.filter(o=>o.el).length;
   $('kTotal').textContent=num(total);
-  $('kTotalSub').textContent=`${num(S.view.length)} ظاهر بعد الفلتر`;
+  $('kTotalSub').textContent=S.view.length===total?'كل اللي في الملف':`${num(S.view.length)} ظاهرين بعد الفلتر`;
   $('kMail').textContent=num(mail);
   const w=S.rows.filter(o=>o.mail==='WP 48 H').length,c=S.rows.filter(o=>o.mail==='Cancel 48 H').length,s=S.rows.filter(o=>o.mail==='SLA').length;
   $('kMailSub').textContent=mail?`WP ${num(w)} · Cancel ${num(c)} · SLA ${num(s)}`:'مفيش حاجة';
   $('kSla0').textContent=num(sla0);
   $('kEmpty').textContent=S.dims.loc?num(empty):'—';
-  $('kEmptySub').textContent=S.dims.loc?'مجدول بعد النهاردة بدون لوكيشن':'العمود مش موجود في الملف';
+  $('kEmptySub').textContent=S.dims.loc?'مجدول بعد النهاردة ومفيش لوكيشن':'العمود مش في الملف';
   $('kpiMail').classList.toggle('on',S.f.mail);
   $('kpiEmpty').classList.toggle('on',S.f.empty);
   $('kpiSla').classList.toggle('on',S.f.buckets.size===1&&S.f.buckets.has(PARK));
@@ -543,10 +591,13 @@ function renderTop(){
     const b=document.createElement('button');
     b.type='button';b.className='chip'+(S.f.buckets.has(name)?' on':'')+(S.f.buckets.size&&!S.f.buckets.has(name)?' dim':'');
     b.style.background='#'+c.bg;b.style.color='#'+c.fg;
-    b.innerHTML=`<b>${num(cnt[name])}</b><span>${esc(name)}</span>`;
+    b.title=name;
+    b.innerHTML=`<b>${num(cnt[name])}</b><span>${esc(labelFor(name))}</span>`;
     b.addEventListener('click',()=>{
-      if(S.f.buckets.has(name))S.f.buckets.delete(name);else S.f.buckets.add(name);
-      refresh();
+      const only=S.f.buckets.size===1&&S.f.buckets.has(name);
+      clearFilters();S.extraCols=[];
+      if(!only)S.f.buckets=new Set([name]);
+      refresh();setTab('rows');
     });
     el.append(b);
   });
@@ -580,18 +631,18 @@ function renderFilters(){
   mkSel('السبب',d.reason,dist(d.reason));
   mkSel('الحالة',d.status,dist(d.status));
   const q=document.createElement('input');
-  q.type='search';q.placeholder='دوّر برقم التتبع أو البيزنس أو السبب';
+  q.type='search';q.placeholder='دوّر برقم شحنة أو بيزنس أو سبب';
   q.value=S.f.q;
   let t=null;
   q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{S.f.q=q.value.trim();refresh(true)},220)});
   wrap.prepend(q);
   const reset=document.createElement('button');
-  reset.type='button';reset.className='btn ghost sm';reset.textContent='امسح الفلاتر';
+  reset.type='button';reset.className='btn ghost sm';reset.textContent='امسح الكل';
   reset.addEventListener('click',()=>{S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};renderFilters();refresh()});
   wrap.append(reset);
   const fc=document.createElement('span');
   fc.className='f-count';
-  fc.innerHTML=`بيظهر <b>${num(S.view.length)}</b> من <b>${num(S.rows.length)}</b> شحنة`;
+  fc.innerHTML=`بتشوف <b>${num(S.view.length)}</b> من <b>${num(S.rows.length)}</b> شحنة`;
   wrap.append(fc);
 }
 
@@ -620,8 +671,8 @@ function renderPivot(){
   });
   const list=[...g.entries()].sort((a,b)=>b[1].n-a[1].n);
   $('pivotN').textContent=num(rows.length);
-  if(!list.length){$('pivotWrap').innerHTML='<div class="empty">مفيش شحنات في الفلتر الحالي.</div>';return}
-  let h=`<table><thead><tr><th>${esc(col)}</th>`+buckets.map(b=>`<th class="num" title="${esc(b)}">${esc(b.replace(/_/g,' '))}</th>`).join('')+'<th class="num">الإجمالي</th></tr></thead><tbody>';
+  if(!list.length){$('pivotWrap').innerHTML='<div class="empty">مفيش شحنات بالفلتر ده.</div>';return}
+  let h=`<table><thead><tr><th>${esc(col)}</th>`+buckets.map(b=>`<th class="num" title="${esc(b)}">${esc(labelFor(b))}</th>`).join('')+'<th class="num">الإجمالي</th></tr></thead><tbody>';
   list.slice(0,200).forEach(([k,e])=>{
     h+=`<tr><td title="${esc(k)}">${esc(k.length>46?k.slice(0,46)+'…':k)}</td>`;
     buckets.forEach(b=>{
@@ -634,9 +685,12 @@ function renderPivot(){
   $('pivotWrap').innerHTML=h;
   $('pivotWrap').querySelectorAll('td.click').forEach(td=>{
     td.addEventListener('click',()=>{
-      S.f.cols[col]=td.dataset.g==='(فاضي)'?'':td.dataset.g;
+      const g=td.dataset.g;
+      clearFilters();
+      S.f.cols[col]=g==='(فاضي)'?'':g;
       S.f.buckets=new Set([td.dataset.b]);
-      renderFilters();refresh();setTab('rows');
+      S.extraCols=[col];
+      refresh();setTab('rows');
     });
   });
 }
@@ -673,6 +727,7 @@ function rowCols(){
   if(d.courier)c.push(['courier','المندوب']);
   if(d.status)c.push(['status','الحالة']);
   c.push(['age','العمر'],['att','محاولات'],['sched','Scheduled'],['reason','السبب']);
+  (S.extraCols||[]).forEach(col=>{if(!c.some(x=>x[0]===col)&&!Object.values(S.dims).includes(col))c.push([col,col])});
   return c;
 }
 function cellVal(o,k){
@@ -691,7 +746,7 @@ function cellVal(o,k){
     case 'sched':return o.s?`${two(o.s.d)}-${two(o.s.m)} ${two(o.s.h)}:${two(o.s.mi)}`:(o.sc?String(o.sc):'—');
     case 'reason':return o.rsn;
   }
-  return '';
+  return o.raw[k]==null?'':o.raw[k];
 }
 function sortRows(rows){
   const {k,dir}=S.sort;
@@ -709,7 +764,9 @@ function renderRows(){
   const pages=Math.max(1,Math.ceil(rows.length/PSIZE));
   if(S.page>pages)S.page=pages;
   const slice=rows.slice((S.page-1)*PSIZE,S.page*PSIZE);
-  if(!rows.length){$('rowsWrap').innerHTML='<div class="empty">مفيش شحنات في الفلتر الحالي.</div>';$('pager').textContent='';return}
+  const bits=activeList().map(i=>i.val);
+  $('rowsCaption').textContent=bits.length?`بتشوف شحنات ${bits.join(' · ')} — ${num(rows.length)} من ${num(S.rows.length)}`:`بتشوف كل الشحنات — ${num(rows.length)}`;
+  if(!rows.length){$('rowsWrap').innerHTML='<div class="empty">مفيش شحنات بالفلتر ده.</div>';$('pager').textContent='';return}
   let h='<table><thead><tr>'+cols.map(([k,label])=>{
     const on=S.sort.k===k;
     return `<th class="num" data-k="${k}" style="cursor:pointer">${esc(label)}${on?(S.sort.dir>0?' ↑':' ↓'):''}</th>`;
@@ -717,7 +774,7 @@ function renderRows(){
   slice.forEach((o,i)=>{
     h+=`<tr data-i="${S.view.indexOf(o)}">`;
     cols.forEach(([k])=>{
-      if(k==='bucket'){const c=tcol(o.bucket);h+=`<td><span class="pill" style="background:#${c.bg};color:#${c.fg}">${esc(o.bucket)}</span></td>`}
+      if(k==='bucket'){const c=tcol(o.bucket);h+=`<td><span class="pill" title="${esc(o.bucket)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(o.bucket))}</span></td>`}
       else if(k==='tn')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
       else if(k==='sched')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
       else if(k==='reason')h+=`<td title="${esc(cellVal(o,k))}">${esc(String(cellVal(o,k)||'').slice(0,38))}</td>`;
@@ -750,14 +807,14 @@ function renderMail(){
   const pages=Math.max(1,Math.ceil(rows.length/PSIZE));
   if(S.mailPage>pages)S.mailPage=pages;
   const slice=rows.slice((S.mailPage-1)*PSIZE,S.mailPage*PSIZE);
-  if(!rows.length){$('mailWrap').innerHTML='<div class="empty">قائمة الميل فاضية — مفيش شيبمنت محتاج ميل في الملف ده.</div>';$('mailPager').textContent='';return}
+  if(!rows.length){$('mailWrap').innerHTML='<div class="empty">قائمة الميل فاضية — مفيش حاجة محتاجة ميل.</div>';$('mailPager').textContent='';return}
   const d=S.dims;
   const cols=['رقم التتبع','البند','السايكل','Type','العمر','محاولات','السبب','البيزنس',d.hub?'الهاپ':'',d.courier?'المندوب':''].filter(Boolean);
   let h='<table><thead><tr>'+cols.map(c=>`<th class="num">${esc(c)}</th>`).join('')+'</tr></thead><tbody>';
   slice.forEach(o=>{
     const c=tcol(o.bucket);
     h+=`<tr style="cursor:pointer" data-tn="${esc(o.tn)}"><td class="ltr">${esc(o.tn)}</td><td><b>${esc(o.mail)}</b></td>
-      <td><span class="pill" style="background:#${c.bg};color:#${c.fg}">${esc(o.bucket)}</span></td>
+      <td><span class="pill" title="${esc(o.bucket)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(o.bucket))}</span></td>
       <td>${esc(o.type)}</td><td class="num">${o.age==null?'—':o.age}</td><td class="num">${o.att}</td>
       <td title="${esc(o.rsn)}">${esc(String(o.rsn||'').slice(0,30))}</td><td>${esc(o.biz)}</td>
       ${d.hub?`<td>${esc(o.raw[d.hub])}</td>`:''}${d.courier?`<td>${esc(o.raw[d.courier])}</td>`:''}</tr>`;
@@ -811,7 +868,7 @@ function renderCompare(){
   all.forEach(k=>{
     const x=a[k]||0,y=b[k]||0,dd=x-y;
     const c=tcol(k);
-    h+=`<tr><td><span class="pill" style="background:#${c.bg};color:#${c.fg}">${esc(k)}</span></td><td class="num">${num(x)}</td><td class="num">${num(y)}</td>
+    h+=`<tr><td><span class="pill" title="${esc(k)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(k))}</span></td><td class="num">${num(x)}</td><td class="num">${num(y)}</td>
       <td class="num" style="color:${dd>0?'var(--bad)':dd<0?'var(--ok)':'var(--faint)'};font-weight:700">${dd>0?'+':''}${num(dd)}</td></tr>`;
   });
   const tx=S.rows.length,ty=S.cmp.rows.length,td=tx-ty;
@@ -830,12 +887,12 @@ function openDrawer(o){
     return `<dt>${esc(k)}</dt><dd${ltr?' class="ltr"':''}>${esc(t)}</dd>`;
   };
   let h=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-    <span class="pill" style="background:#${c.bg};color:#${c.fg}">${esc(o.bucket)}</span>
+    <span class="pill" title="${esc(o.bucket)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(o.bucket))}</span>
     ${o.mail?`<span class="pill" style="background:#eef1f5;color:#0f1115">${esc(o.mail)}</span>`:''}
     ${o.el?'<span class="pill" style="background:#e8f3ee;color:#0b7a4b">Empty Location</span>':''}
   </div>
   <h3 class="sec">الحساب</h3><dl class="kv">
-  ${kv('البيزنس',o.biz)}${kv('Type',o.type)}${kv('العمر (يوم)',o.age==null?'—':o.age)}${kv('عدد المحاولات',o.att)}
+  ${kv('كود السايكل في الملف',o.bucket)}${kv('البيزنس',o.biz)}${kv('Type',o.type)}${kv('العمر (يوم)',o.age==null?'—':o.age)}${kv('عدد المحاولات',o.att)}
   ${kv('Picked-Up Date',o.p?`${two(o.p.d)}-${two(o.p.m)}-${o.p.y} ${two(o.p.h)}:${two(o.p.mi)}`:(o.pu||'—'))}
   ${kv('Scheduled At',o.s?`${two(o.s.d)}-${two(o.s.m)}-${o.s.y} ${two(o.s.h)}:${two(o.s.mi)}`:(o.sc||'—'))}
   ${kv('Exception Reason',o.rsn)}${kv('Exception time',o.e?`${two(o.e.d)}-${two(o.e.m)}-${o.e.y} ${two(o.e.h)}:${two(o.e.mi)}`:(o.ex||'—'))}
@@ -939,7 +996,7 @@ async function buildWorkbook(rows){
 }
 async function exportXlsx(){
   const rows=S.view;
-  if(!rows.length)return say('مفيش شحنات في العرض الحالي.',1);
+  if(!rows.length)return say('مفيش شحنات في الفلتر ده.',1);
   say('بنعمل الملف…');
   try{
     const buf=await buildWorkbook(rows);
@@ -948,7 +1005,7 @@ async function exportXlsx(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=name;document.body.append(a);a.click();a.remove();
-    say(`بدأ تنزيل ${name} (${num(rows.length)} شحنة).`,0,'ok');
+    say(`بدأ تنزيل ${name} — ${num(rows.length)} شحنة.`,0,'ok');
   }catch(e){say('الملف ماطلعش: '+(e&&e.message||e),1)}
 }
 function exportCsv(){
@@ -972,7 +1029,7 @@ function exportCsv(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`Cycle_view_${two(cd.getUTCMonth()+1)}-${two(cd.getUTCDate())}.csv`;
   document.body.append(a);a.click();a.remove();
-  say(`بدأ تنزيل CSV (${num(rows.length)} شحنة).`,0,'ok');
+  say(`بدأ تنزيل CSV — ${num(rows.length)} شحنة.`,0,'ok');
 }
 
 /* ---------- glue ---------- */
@@ -982,12 +1039,13 @@ function say(t,err,cls){
 }
 function updateCount(){
   const fc=document.querySelector('.f-count');
-  if(fc)fc.innerHTML=`بيظهر <b>${num(S.view.length)}</b> من <b>${num(S.rows.length)}</b> شحنة`;
+  if(fc)fc.innerHTML=`بتشوف <b>${num(S.view.length)}</b> من <b>${num(S.rows.length)}</b> شحنة`;
 }
 function refresh(rebuildFilters=true){
   applyFilters();
   renderTop();
   if(rebuildFilters)renderFilters();else updateCount();
+  renderActive();
   renderPivot();renderCauses();renderRows();renderMail();renderQuality();renderCompare();
 }
 function setTab(name){
@@ -997,7 +1055,7 @@ function setTab(name){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function handleFile(file){
-  if(typeof ExcelJS==='undefined')return say('الأداة لسه بتحمّل. استنى ثانية وجرّب تاني.',1);
+  if(typeof ExcelJS==='undefined')return say('لسه بتحمّل. استنى ثانية وجرّب تاني.',1);
   say('بنقرا الملف…');
   try{
     const {rows,dropped}=await parseFile(file);
@@ -1018,7 +1076,7 @@ async function handleFile(file){
   }catch(e){say('مقدرناش نقرا الملف: '+(e&&e.message||e),1)}
 }
 function resetAll(){
-  S.rows=[];S.hdr=[];S.view=[];S.cmp=null;S.dropped=0;
+  S.rows=[];S.hdr=[];S.view=[];S.cmp=null;S.dropped=0;S.extraCols=[];
   S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};
   $('app').hidden=true;$('intro').hidden=false;$('f').value='';$('f2').value='';
   $('groupBy').innerHTML='';say('');
@@ -1030,7 +1088,7 @@ function resetAll(){
   logo.innerHTML='<svg width="111" height="34" viewBox="0 0 111 34" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32.6634 8.83273L17.7948 0.266462C17.2016 -0.0888208 16.4503 -0.0888208 15.8572 0.266462L0.9886 8.83273C0.39544 9.18801 0 9.81962 0 10.5302V23.0835C0 23.7941 0.355896 24.4257 0.9886 24.781L15.8572 33.3473C16.1735 33.5052 16.4899 33.6236 16.8458 33.6236C17.2016 33.6236 17.518 33.5447 17.8344 33.3473L32.7029 24.781C33.2961 24.4257 33.6915 23.7941 33.6915 23.0835V10.5302C33.6519 9.81962 33.2565 9.18801 32.6634 8.83273ZM30.2116 19.9649L24.715 16.8069L30.2116 13.6488V19.9649ZM16.8458 3.66139L28.7485 10.5302L16.8458 17.399L4.90345 10.5302L16.8458 3.66139ZM3.44032 13.6093L8.93695 16.7674L3.44032 19.9255V13.6093ZM16.8458 29.9129L4.90345 23.0441L12.3377 18.7412L15.8176 20.7545C16.134 20.9124 16.4503 21.0308 16.8062 21.0308C17.1621 21.0308 17.4785 20.9518 17.7948 20.7545L21.2747 18.7412L28.709 23.0441L16.8458 29.9129Z" fill="#E30613"/><path d="M65.6826 11.7934C61.57 11.7934 58.7229 14.5962 58.7229 18.6228C58.7229 22.6493 61.57 25.4521 65.6431 25.4521C69.7556 25.4521 72.6028 22.6493 72.6028 18.6228C72.6028 14.5962 69.7556 11.7934 65.6826 11.7934ZM65.6826 22.3335C63.5472 22.3335 62.2027 20.8729 62.2027 18.6228C62.2027 16.3726 63.5868 14.912 65.6826 14.912C67.7389 14.912 69.1625 16.4121 69.1625 18.6228C69.1229 20.8334 67.7389 22.3335 65.6826 22.3335Z" fill="#E30613"/><path d="M80.2743 17.2016C78.653 16.9648 77.2294 16.7674 77.2294 15.6621C77.2294 15.1094 77.6249 14.3988 79.4439 14.3988C80.907 14.3988 81.9747 15.0304 82.2911 16.1358L85.415 15.4252C84.7428 13.0567 82.6865 11.7539 79.6416 11.7539C76.2408 11.7539 73.9473 13.333 73.9473 15.7015C73.9473 19.0175 76.8735 19.4123 79.2462 19.7676C80.907 20.0044 82.3701 20.2018 82.3701 21.3861C82.3701 22.0177 81.8956 22.7677 79.6416 22.7677C77.9412 22.7677 76.7944 22.1361 76.4385 20.9913L73.3146 21.6229C74.0264 24.0704 76.1617 25.3731 79.5625 25.3731C83.3192 25.3731 85.6918 23.7941 85.6918 21.2676C85.7314 17.9911 82.7261 17.5569 80.2743 17.2016Z" fill="#E30613"/><path d="M92.2562 22.4914C91.228 22.4914 90.6348 21.7808 90.6348 20.5571V15.0305H95.9338V12.1487H90.6348V8.12217H87.1945V20.5965C87.1945 23.7151 88.9344 25.4916 91.9398 25.4916C94.5497 25.4916 96.2501 24.3073 96.8433 22.0966L94.0752 21.2282C93.7588 22.0177 93.1261 22.4914 92.2562 22.4914Z" fill="#E30613"/><path d="M107.639 13.8067L107.52 13.6488C106.65 12.425 105.227 11.7934 103.328 11.7934C99.8486 11.7934 97.3573 14.6752 97.3573 18.6227C97.3573 22.6098 99.8486 25.4916 103.249 25.4916C105.147 25.4916 106.571 24.8205 107.481 23.5178L107.599 23.3599V23.3993L108.271 25.1363H111V12.1882H108.271L107.639 13.8067ZM104.159 22.3335C102.142 22.3335 100.798 20.8729 100.798 18.5833C100.798 16.3332 102.103 14.8725 104.159 14.8725C106.215 14.8725 107.56 16.3332 107.56 18.5833C107.56 20.8334 106.176 22.3335 104.159 22.3335Z" fill="#E30613"/><path d="M51.4863 11.7937C49.6673 11.7937 48.2832 12.4253 47.3737 13.649L47.176 13.9254V8.16189H43.7357V25.1365H46.4642L47.176 23.3206L47.2946 23.4785C48.2437 24.8207 49.6673 25.4918 51.5258 25.4918C55.0057 25.4918 57.4179 22.689 57.4179 18.6625C57.3783 14.5965 54.9662 11.7937 51.4863 11.7937ZM50.6163 22.3337C49.0346 22.3337 47.176 21.7021 47.176 18.5835C47.176 16.2939 48.5205 14.8333 50.6559 14.8333C52.6331 14.8333 53.938 16.3334 53.938 18.5835C53.8985 20.8337 52.5935 22.3337 50.6163 22.3337Z" fill="#E30613"/></svg>';
   const ok=await loadLibs();
   $('libwait').hidden=true;
-  if(!ok){say('الصفحة ماحمّلتش المكتبة (lib1/lib2). اعمل ريفريش، ولو كملت قول لـ Ali.',1);return}
+  if(!ok){say('الصفحة ماحمّلتش صح. اعمل ريفريش، ولو كملت قول لـ Ali.',1);return}
   const f=$('f');
   f.addEventListener('change',e=>{const file=e.target.files[0];if(file)handleFile(file)});
   const dz=$('drop');
@@ -1049,10 +1107,10 @@ function resetAll(){
   document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.tab)));
   $('btnXlsx').addEventListener('click',exportXlsx);
   $('btnCsv').addEventListener('click',exportCsv);
-  $('kpiTotal').addEventListener('click',()=>{S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};refresh();setTab('rows')});
-  $('kpiMail').addEventListener('click',()=>{S.f.mail=!S.f.mail;S.f.empty=false;S.f.buckets=new Set();refresh();setTab(S.f.mail?'mail':'overview')});
-  $('kpiEmpty').addEventListener('click',()=>{S.f.empty=!S.f.empty;S.f.mail=false;S.f.buckets=new Set();refresh();setTab(S.f.empty?'rows':'overview')});
-  $('kpiSla').addEventListener('click',()=>{S.f.buckets=new Set(S.f.buckets.has(PARK)?[]:[PARK]);S.f.mail=false;refresh();setTab('rows')});
+  $('kpiTotal').addEventListener('click',()=>{clearFilters();S.extraCols=[];refresh();setTab('rows')});
+  $('kpiMail').addEventListener('click',()=>{const on=S.f.mail;clearFilters();S.extraCols=[];S.f.mail=!on;refresh();setTab(on?'overview':'mail')});
+  $('kpiEmpty').addEventListener('click',()=>{const on=S.f.empty;clearFilters();S.extraCols=[];S.f.empty=!on;refresh();setTab(on?'overview':'rows')});
+  $('kpiSla').addEventListener('click',()=>{const on=S.f.buckets.size===1&&S.f.buckets.has(PARK);clearFilters();S.extraCols=[];if(!on)S.f.buckets=new Set([PARK]);refresh();setTab('rows')});
   $('drawer').addEventListener('click',e=>{if(e.target.dataset.close)$('drawer').classList.remove('on')});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').classList.remove('on')});
   $('f2').addEventListener('change',async e=>{
