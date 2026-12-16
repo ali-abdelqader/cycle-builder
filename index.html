@@ -414,5 +414,52 @@ $('dl').addEventListener('click',()=>{
 </script>
 
 
+<script>
+/* visits counter - silent, nothing shown on the page */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search||'');
+    if(q.get('me')==='1') return;
+    var ua=navigator.userAgent||'';
+    var br='Other';
+    if(/Edg\//.test(ua)) br='Edge';
+    else if(/OPR\/|Opera/.test(ua)) br='Opera';
+    else if(/Chrome\//.test(ua)) br='Chrome';
+    else if(/Firefox\//.test(ua)) br='Firefox';
+    else if(/Safari\//.test(ua)) br='Safari';
+    var os='Other';
+    if(/Windows/.test(ua)) os='Windows';
+    else if(/Android/.test(ua)) os='Android';
+    else if(/iPhone|iPad|iPod/.test(ua)) os='iOS';
+    else if(/Mac OS X/.test(ua)) os='Mac';
+    else if(/Linux/.test(ua)) os='Linux';
+    var page=(location.pathname.split('/').pop()||'index.html');
+    var EP='https://docs.google.com/forms/d/e/1FAIpQLScACKxSgmIXGIZvnxdmhN3KMU5RA3TngJVD82xSoOywVxshrQ/formResponse';
+    function send(country){
+      try{
+        var d={
+          'entry.278748019':page,
+          'entry.1831351144':(q.get('u')||''),
+          'entry.1144929243':(country||''),
+          'entry.126261995':br+' / '+os,
+          'fvv':'1','pageHistory':'0','submit':'Submit'
+        };
+        var body=new URLSearchParams(d).toString();
+        var sent=false;
+        try{ sent=navigator.sendBeacon(EP,new Blob([body],{type:'application/x-www-form-urlencoded'})); }catch(e){}
+        if(!sent){ fetch(EP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body,keepalive:true}); }
+      }catch(e){}
+    }
+    var done=false;
+    var t=setTimeout(function(){ if(!done){done=true;send('');} },1800);
+    try{
+      fetch('https://ipwho.is/',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+        if(!done){done=true;clearTimeout(t);send((j&&j.country)||'');}
+      }).catch(function(){ if(!done){done=true;clearTimeout(t);send('');} });
+    }catch(e){ if(!done){done=true;clearTimeout(t);send('');} }
+  }catch(e){}
+})();
+</script>
+
 </body>
 </html>
