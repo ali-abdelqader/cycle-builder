@@ -868,7 +868,9 @@ function renderQuality(){
       <div style="text-align:end;font-weight:800;color:${col};font-variant-numeric:tabular-nums">${esc(val)}</div></div>`;
   };
   let h='';
+  const found=[['Hub',d.hub],['Zone',d.zone],['Courier',d.courier],['Status',d.status],['Location Inside Hub',d.loc]].filter(x=>x[1]);
   h+=item('Sheet',S.sheet||'—',`${num(S.hdr.length)} columns in the header`,null);
+  h+=item('Detected columns',num(found.length),found.length?found.map(([k,v])=>`${k} \u2190 ${v}`).join(' · '):'none of the optional columns were found',found.length?'ok':'warn');
   h+=item('Rows read',num(S.rows.length),'shipments with a valid tracking number','ok');
   h+=item('Rows dropped',num(S.dropped),'no numeric tracking number — left out of the count',S.dropped?'bad':'ok');
   h+=item('Unreadable Picked-Up Date',num(S.badPU),'these turn into Missed without telling you',S.badPU?'bad':'ok');
