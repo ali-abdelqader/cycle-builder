@@ -9,19 +9,19 @@
 <style>
 :root{
   color-scheme:light;
-  --red:#e30613;--red-deep:#b80510;--red-tint:#ffe9ec;
-  --ink:#0f1115;--body:#3c4450;--muted:#68717d;--faint:#98a0ac;
-  --line:#e3e7ed;--line-soft:#eef1f5;
-  --bg:#f3f5f8;--card:#ffffff;--panel:#f7f8fa;
+  --red:#e30613;--red-deep:#a30410;--red-tint:#ffe6e9;
+  --ink:#0a0c10;--body:#2f3843;--muted:#4b5563;--faint:#79828f;
+  --line:#d3d9e2;--line-soft:#e4e8ee;
+  --bg:#eceff4;--card:#ffffff;--panel:#f4f6fa;
   --ok:#0b7a4b;--warn:#8a5a00;--bad:#9c0006;
-  --radius:14px;
-  --shadow:0 1px 2px rgba(15,17,21,.05),0 8px 24px -18px rgba(15,17,21,.35);
+  --radius:12px;
+  --shadow:0 1px 2px rgba(10,12,16,.07),0 12px 28px -22px rgba(10,12,16,.55);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
   min-height:100vh;display:flex;flex-direction:column;
-  background:radial-gradient(1100px 360px at 50% -150px,#ffe4e7 0%,rgba(255,228,231,0) 72%),var(--bg);
+  background:var(--bg);
   color:var(--ink);
   font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased;
@@ -29,14 +29,14 @@ body{
 button,input,select{font:inherit;color:inherit}
 .ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 /* app bar */
-.top{background:var(--card);border-top:3px solid var(--red);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
-.top-in{display:flex;align-items:center;gap:12px;height:54px;max-width:1600px;margin:0 auto;padding:0 22px}
+.top{background:#fff;border-top:4px solid var(--red);border-bottom:1px solid var(--line);box-shadow:0 2px 12px -8px rgba(10,12,16,.45);position:sticky;top:0;z-index:40}
+.top-in{display:flex;align-items:center;gap:14px;height:70px;max-width:1600px;margin:0 auto;padding:0 22px}
 .brand{display:flex;align-items:center;gap:9px;line-height:0}
-.brand svg{height:22px;width:auto;display:block}
-.sep{width:1px;height:18px;background:var(--line)}
-.product{font-size:15px;font-weight:750;letter-spacing:-.2px;direction:ltr;white-space:nowrap}
+.brand svg{height:36px;width:auto;display:block}
+.sep{width:1px;height:30px;background:var(--line)}
+.product{font-size:18px;font-weight:800;letter-spacing:-.3px;direction:ltr;white-space:nowrap;color:var(--ink)}
 .badge{font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--red);background:var(--red-tint);border:1px solid #ffd0d6;border-radius:99px;padding:1px 7px;direction:ltr}
-.top-note{margin-inline-start:auto;display:flex;align-items:center;gap:6px;color:var(--faint);font-size:12px;white-space:nowrap}
+.top-note{margin-inline-start:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap}
 .top-note svg{width:13px;height:13px;flex:none}
 /* shell */
 .shell{flex:1 0 auto;width:100%;max-width:1600px;margin:0 auto;padding:16px 22px 40px}
@@ -89,8 +89,8 @@ button,input,select{font:inherit;color:inherit}
 }
 .kpi:hover{border-color:#c9d0da;transform:translateY(-1px)}
 .kpi.on{border-color:var(--red);box-shadow:0 0 0 3px var(--red-tint)}
-.kpi .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.kpi .n{font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:5px;letter-spacing:.1px}
+.kpi .n{font-size:29px;font-weight:850;letter-spacing:-.8px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
 .kpi .s{font-size:11.5px;color:var(--faint)}
 .kpi .bar{position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--line)}
 .kpi.red .bar{background:var(--red)}.kpi.amber .bar{background:#e6a700}.kpi.green .bar{background:#0b7a4b}.kpi.blue .bar{background:#1f4e79}
@@ -98,7 +98,7 @@ button,input,select{font:inherit;color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
 .chip{
   display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:650;
-  border:1px solid transparent;cursor:pointer;transition:.12s;user-select:none
+  border:1px solid rgba(10,12,16,.16);cursor:pointer;transition:.12s;user-select:none
 }
 .chip:hover{filter:brightness(.97)}
 .chip.on{box-shadow:0 0 0 2px var(--ink) inset}
@@ -126,8 +126,10 @@ button,input,select{font:inherit;color:inherit}
   cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap
 }
 .tab:hover{color:var(--ink)}
+.tab.on{background:linear-gradient(180deg,rgba(227,6,19,.05),rgba(227,6,19,0))}
 .tab.on{color:var(--red);border-bottom-color:var(--red)}
 .tab .cnt{font-size:11.5px;color:var(--faint);margin-inline-start:4px}
+.tab .cnt.warn{background:#ffdfae;color:#7a4c00;border-radius:99px;padding:0 7px;font-weight:800}
 .panel{display:none}
 .panel.on{display:block}
 .panel .card{padding:14px}
@@ -137,13 +139,13 @@ h3.sec .hint{font-weight:500;color:var(--faint);font-size:12px}
 .tablewrap{overflow:auto;max-height:calc(100vh - 340px);min-height:220px;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
 th,td{padding:6px 9px;text-align:start;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
-thead th{position:sticky;top:0;background:var(--panel);z-index:2;font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
-tbody tr:hover td{background:#fbfcfd}
+thead th{position:sticky;top:0;background:#e7ebf2;z-index:2;font-size:11.5px;font-weight:800;color:#232c38;border-bottom:1px solid var(--line);letter-spacing:.1px}
+tbody tr:hover td{background:#f3f7ff}
 td.num,th.num{text-align:center;font-variant-numeric:tabular-nums}
 td.click{cursor:pointer}
 td.click:hover{background:var(--red-tint)!important;color:var(--red-deep);font-weight:700}
 td.zero{color:#c3c9d2}
-tfoot td{font-weight:750;background:var(--panel);border-top:1px solid var(--line)}
+tfoot td{font-weight:800;background:#eef1f6;border-top:2px solid var(--line)}
 /* bars */
 .cause{display:grid;gap:7px}
 .cause-row{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;font-size:12.5px}
@@ -277,7 +279,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
       <button class="tab on" data-tab="overview" type="button">Overview</button>
       <button class="tab" data-tab="rows" type="button">Shipments <span class="cnt" id="tRows"></span></button>
       <button class="tab" data-tab="mail" type="button">Mail <span class="cnt" id="tMail"></span></button>
-      <button class="tab" data-tab="quality" type="button">Data check</button>
+      <button class="tab" data-tab="quality" type="button">Data check <span class="cnt" id="tQuality"></span></button>
       <button class="tab" data-tab="compare" type="button">Compare</button>
     </div>
 
@@ -800,7 +802,7 @@ function renderRows(){
       if(k==='bucket'){const c=tcol(o.bucket);h+=`<td><span class="pill" title="${esc(o.bucket)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(o.bucket))}</span></td>`}
       else if(k==='tn')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
       else if(k==='sched')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
-      else if(k==='reason')h+=`<td title="${esc(cellVal(o,k))}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(String(cellVal(o,k)||'').slice(0,42))}</td>`;
+      else if(k==='reason')h+=`<td title="${esc(cellVal(o,k))}" style="width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis">${esc(String(cellVal(o,k)||'').slice(0,42))}</td>`;
       else h+=`<td>${esc(cellVal(o,k))}</td>`;
     });
     h+='</tr>';
@@ -881,6 +883,9 @@ function renderQuality(){
   h+=item('Duplicate tracking numbers',num(S.dupN),'these rows are counted twice',S.dupN?'warn':'ok');
   h+=item('Unrecognised Type values',num(unknown.length),unknown.length?unknown.join(' · '):'every Type is recognised','');
   h+=item('Optional columns missing',num(missing.length),missing.length?missing.join(' · '):'all optional columns present',missing.length?'warn':'ok');
+  const issues=(S.dropped?1:0)+(S.badPU?1:0)+(S.noPU?1:0)+(S.badSC?1:0)+(S.noSC?1:0)+(S.badEX?1:0)+(S.dupN?1:0)+(unknown.length?1:0)+(missing.length?1:0);
+  const tq=$('tQuality');
+  if(tq){tq.textContent=issues?issues:'';tq.className='cnt'+(issues?' warn':'');tq.title=issues?`${issues} things to look at`:'nothing to flag';}
   $('quality').innerHTML=h;
 }
 
