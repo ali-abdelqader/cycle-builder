@@ -176,6 +176,8 @@ tfoot td{font-weight:750;background:var(--panel);border-top:1px solid var(--line
 .note{color:var(--muted);font-size:12px;margin:8px 0 0}
 .warnbox{border:1px solid #ffd9a8;background:#fffaf0;color:#6b4a00;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-bottom:12px}
 .empty{color:var(--faint);font-size:13px;padding:16px 4px;text-align:center}
+.record{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.record .kv{grid-template-columns:170px minmax(0,1fr);max-width:780px}
 .pager{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 0 0;font-size:12.5px;color:var(--muted)}
 footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 .foot{max-width:1280px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;gap:12px;color:var(--faint);font-size:11.5px;flex-wrap:wrap}
@@ -278,6 +280,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
       <div class="card">
         <h3 class="sec">الشحنات <span class="hint">دوس على أي صف تشوف بياناته كلها</span><span class="spacer"></span><button class="btn sm" id="btnExportRows" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="exportRowsLabel">Export</span></button></h3>
         <p class="note" id="rowsCaption" style="margin:0 0 8px"></p>
+        <div id="rowsRecord"></div>
         <div class="tablewrap" id="rowsWrap"></div>
         <div class="pager" id="pager"></div>
       </div>
@@ -533,6 +536,7 @@ function renderActive(){
   all.addEventListener('click',()=>{clearFilters();S.extraCols=[];refresh()});
   el.append(all);
 }
+function tnQuery(){const q=String(S.f.q||'').replace(/\s+/g,'');return /^\d{5,}$/.test(q)}
 function keyVals(o){
   const d=S.dims;
   return [o.tn,o.biz,o.rsn,o.type,o.loc,d.hub?o.raw[d.hub]:'',d.zone?o.raw[d.zone]:'',d.courier?o.raw[d.courier]:'',d.city?o.raw[d.city]:''];
@@ -754,6 +758,11 @@ function renderRows(){
   const slice=rows.slice((S.page-1)*PSIZE,S.page*PSIZE);
   const bits=activeList().map(i=>i.val);
   $('rowsCaption').textContent=bits.length?`الفلتر: ${bits.join(' · ')} — ${num(rows.length)} من ${num(S.rows.length)} شحنة`:`كل الشحنات — ${num(rows.length)}`;
+  const recEl=$('rowsRecord');
+  if(tnQuery()&&rows.length&&rows.length<=10){
+    recEl.innerHTML=`<p class="note" style="margin:0 0 8px">بيانات الشحنة كاملة — كل أعمدة الملف</p>`+
+      rows.map(o=>`<div class="record">${recordHtml(o)}</div>`).join('');
+  }else{recEl.textContent=''}
   if(!rows.length){$('rowsWrap').innerHTML='<div class="empty">مفيش شحنات بالفلتر ده.</div>';$('pager').textContent='';return}
   let h='<table><thead><tr>'+cols.map(([k,label])=>{
     const on=S.sort.k===k;
@@ -865,10 +874,8 @@ function renderCompare(){
 }
 
 /* ---------- drawer ---------- */
-function openDrawer(o){
-  if(!o)return;
+function recordHtml(o){
   const c=tcol(o.bucket);
-  $('dTitle').innerHTML=`<span class="ltr">${esc(o.tn)}</span>`;
   const kv=(k,v)=>{
     const t=String(v==null||v===''?'—':v);
     const ltr=/^\d{2}-\d{2}-\d{4}/.test(t)||/^\d{4}-\d{2}-\d{2}/.test(t);
@@ -892,7 +899,12 @@ function openDrawer(o){
     h+=kv(k,v);
   });
   h+='</dl>';
-  $('dBody').innerHTML=h;
+  return h;
+}
+function openDrawer(o){
+  if(!o)return;
+  $('dTitle').innerHTML=`<span class="ltr">${esc(o.tn)}</span>`;
+  $('dBody').innerHTML=recordHtml(o);
   $('drawer').classList.add('on');
 }
 /* ---------- workbook export (same sheets, colours and rules as v1) ---------- */
@@ -982,13 +994,19 @@ async function buildWorkbook(rows){
   o.views=[{x:0,y:0,width:12000,height:20000,firstSheet:0,activeTab:1,visibility:'visible'}];
   return await o.xlsx.writeBuffer();
 }
-async function buildRowsWorkbook(rows){
-  const cols=rowCols();
+async function buildRowsWorkbook(rows,full){
+  const cols=full?[['__cycle','Cycle'],['__mail','Mail']].concat(S.hdr.map(h=>[h,h])):rowCols();
   const wb=new ExcelJS.Workbook();
   const ws=wb.addWorksheet('Shipments');
   ws.columns=cols.map(([k,label])=>({header:label,width:k==='reason'?42:(k==='sched'?18:16)}));
   rows.forEach(o=>{
-    const vals=cols.map(([k])=>{const v=cellVal(o,k);return v==null?'':v});
+    const vals=cols.map(([k])=>{
+      if(k==='__cycle')return o.bucket;
+      if(k==='__mail')return o.mail||'';
+      const v=cellVal(o,k);
+      if(v instanceof Date)return `${two(v.getUTCDate())}-${two(v.getUTCMonth()+1)}-${v.getUTCFullYear()} ${two(v.getUTCHours())}:${two(v.getUTCMinutes())}`;
+      return v==null?'':v;
+    });
     const row=ws.addRow(vals);
     const i=cols.findIndex(c=>c[0]==='tn');
     if(i>=0)row.getCell(i+1).numFmt='0';
@@ -1000,10 +1018,11 @@ async function buildRowsWorkbook(rows){
 async function exportRows(){
   const rows=sortRows(S.view);
   if(!rows.length)return say('مفيش شحنات في الفلتر ده.',1);
+  const full=tnQuery();
   try{
-    const buf=await buildRowsWorkbook(rows);
+    const buf=await buildRowsWorkbook(rows,full);
     const cd=new Date(S.cfg.cycleDay*DAY);
-    const name=`Shipments_${two(cd.getUTCMonth()+1)}-${two(cd.getUTCDate())}.xlsx`;
+    const name=full?`Shipment_${rows.length===1?rows[0].tn:'search'}.xlsx`:`Shipments_${two(cd.getUTCMonth()+1)}-${two(cd.getUTCDate())}.xlsx`;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=name;document.body.append(a);a.click();a.remove();
