@@ -120,6 +120,11 @@ button,input,select{font:inherit;color:inherit}
 .af button{border:0;background:var(--panel);border-radius:50%;width:19px;height:19px;line-height:1;cursor:pointer;color:var(--muted);font-size:14px;padding:0}
 .af button:hover{background:var(--red-tint);color:var(--red)}
 /* tabs */
+.tabstrip{background:#fff;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line)}
+.tabstrip-in{max-width:1600px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:14px}
+.tabstrip .tabs{margin:0;border-bottom:0;flex:1}
+.tabstrip .tab{padding:12px 15px;font-size:13.5px;font-weight:700;letter-spacing:.1px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabstrip .tab.on{border-bottom-color:var(--red)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
 .tab{
   border:0;background:transparent;padding:9px 13px;font-size:13.5px;font-weight:650;color:var(--muted);
@@ -190,7 +195,8 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 @media (max-height:880px){
   body{font-size:14px}
   .shell{padding:12px 18px 28px}
-  .top-in{height:48px}
+  .top-in{height:52px}
+  .tabstrip .tab{padding:9px 13px}
   .toolbar{padding:8px 12px;margin-bottom:9px}
   .kpis{gap:8px;margin-bottom:9px}
   .kpi{padding:8px 12px}
@@ -225,6 +231,18 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
     <span class="sep"></span>
     <span class="product">Cycle Builder</span>
     <span class="top-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>Calculated on this device</span>
+  </div>
+  <div class="tabstrip" id="tabbar" hidden>
+    <div class="tabstrip-in">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="overview" type="button">Overview</button>
+        <button class="tab" data-tab="rows" type="button">Shipments <span class="cnt" id="tRows"></span></button>
+        <button class="tab" data-tab="mail" type="button">Mail <span class="cnt" id="tMail"></span></button>
+        <button class="tab" data-tab="quality" type="button">Data check <span class="cnt" id="tQuality"></span></button>
+        <button class="tab" data-tab="compare" type="button">Compare</button>
+      </div>
+      <button class="btn primary sm" id="btnExportTab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="exportTabLabel">Export</span></button>
+    </div>
   </div>
 </header>
 
@@ -274,14 +292,6 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <div class="card filters" id="filters"></div>
     <div class="activefilters" id="activeFilters"></div>
-
-    <div class="tabs" id="tabs">
-      <button class="tab on" data-tab="overview" type="button">Overview</button>
-      <button class="tab" data-tab="rows" type="button">Shipments <span class="cnt" id="tRows"></span></button>
-      <button class="tab" data-tab="mail" type="button">Mail <span class="cnt" id="tMail"></span></button>
-      <button class="tab" data-tab="quality" type="button">Data check <span class="cnt" id="tQuality"></span></button>
-      <button class="tab" data-tab="compare" type="button">Compare</button>
-    </div>
 
     <section class="panel on" id="panel-overview">
       <div class="card" style="margin-bottom:12px">
@@ -863,7 +873,9 @@ function renderQuality(){
   const d=S.dims;
   const unknown=[...new Set(S.rows.map(o=>o.type).filter(t=>t&&t!=='RTO'&&!FWD.includes(t.toUpperCase())))];
   const missing=[['Location Inside Hub',d.loc],['Hub / Branch',d.hub],['Zone',d.zone],['Courier / Agent',d.courier],['Status',d.status]].filter(x=>!x[1]).map(x=>x[0]);
+  S.qualityItems=[];
   const item=(label,val,note,tone)=>{
+    S.qualityItems.push({label,val,note});
     const col=tone==='bad'?'var(--bad)':tone==='warn'?'var(--warn)':tone==='ok'?'var(--ok)':'var(--ink)';
     return `<div style="display:grid;grid-template-columns:1fr 90px;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft)">
       <div><div style="font-weight:650">${esc(label)}</div><div style="font-size:12px;color:var(--muted)">${esc(note)}</div></div>
@@ -1100,6 +1112,121 @@ function exportCsv(){
   say(`Downloading CSV — ${num(rows.length)} shipments.`,0,'ok');
 }
 
+/* ---------- per-tab export ---------- */
+function download(buf,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download=name;document.body.append(a);a.click();a.remove();
+}
+function cycleTag(){const cd=new Date(S.cfg.cycleDay*DAY);return `${two(cd.getUTCMonth()+1)}-${two(cd.getUTCDate())}`}
+function hdrRow(ws,labels,widths){
+  ws.columns=labels.map((h,i)=>({header:h,width:(widths&&widths[i])||16}));
+  head(ws);
+  ws.properties.tabColor={argb:'FFE30613'};
+}
+async function buildOverviewWorkbook(){
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Overview');
+  const rows=S.view;
+  const cnt=counts(rows);
+  const w=rows.filter(o=>o.mail==='WP 48 H').length,c=rows.filter(o=>o.mail==='Cancel 48 H').length,sl=rows.filter(o=>o.mail==='SLA').length;
+  ws.columns=[{header:'Item',width:30},{header:'Value',width:22}];
+  const push=(a,b)=>ws.addRow([a,b]);
+  push('Cycle date',new Date(S.cfg.cycleDay*DAY).toISOString().slice(0,10));
+  push('File',S.fileName||'');
+  push('Shipments in view',rows.length);
+  push('Shipments in file',S.rows.length);
+  push('Mail rows',w+c+sl);
+  push('WP 48 H',w);push('Cancel 48 H',c);push('SLA',sl);
+  push('SLA 0 ATM',cnt[PARK]||0);
+  push('Empty Location',rows.filter(o=>o.el).length);
+  push('Filter',activeList().map(i=>`${i.label}: ${i.val}`).join(' | ')||'none');
+  head(ws);
+  const b=wb.addWorksheet('By '+String(S.groupBy||'group').slice(0,24).replace(/[\[\]*?:/\\]/g,' '));
+  const buckets=S.order.filter(x=>rows.some(o=>o.bucket===x));
+  hdrRow(b,['Group'].concat(buckets).concat(['Total']),[30].concat(buckets.map(()=>12)).concat([10]));
+  const g=new Map();
+  rows.forEach(o=>{const k=String(o.raw[S.groupBy]==null?'':o.raw[S.groupBy]).trim()||'(empty)';let e=g.get(k);if(!e){e={n:0,b:{}};g.set(k,e)}e.n++;e.b[o.bucket]=(e.b[o.bucket]||0)+1});
+  [...g.entries()].sort((x,y)=>y[1].n-x[1].n).forEach(([k,e])=>{
+    b.addRow([k].concat(buckets.map(x=>e.b[x]||0)).concat([e.n]));
+  });
+  b.addRow(['Total'].concat(buckets.map(x=>rows.filter(o=>o.bucket===x).length)).concat([rows.length]));
+  b.getRow(b.rowCount).font={bold:true};
+  const r=wb.addWorksheet('Reasons');
+  hdrRow(r,['Reason','Count'],[50,12]);
+  const rm=new Map();
+  rows.forEach(o=>{const k=String(o.rsn||'').trim();if(k)rm.set(k,(rm.get(k)||0)+1)});
+  [...rm.entries()].sort((x,y)=>y[1]-x[1]).slice(0,20).forEach(([k,n])=>r.addRow([k,n]));
+  const ag=wb.addWorksheet('Age');
+  hdrRow(ag,['Age band','Count'],[18,12]);
+  [['0-2 days',0,2],['3-7 days',3,7],['8-14 days',8,14],['15+ days',15,1e9]].forEach(([k,a,z])=>{
+    ag.addRow([k,rows.filter(o=>o.age!=null&&o.age>=a&&o.age<=z).length]);
+  });
+  ag.addRow(['unreadable date',rows.filter(o=>o.age==null).length]);
+  return await wb.xlsx.writeBuffer();
+}
+async function buildMailWorkbook(){
+  const rows=sortRows(S.rows.filter(o=>o.mail));
+  const d=S.dims;
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Mail');
+  const cols=['Tracking Number','Bucket','Cycle','Type','Age','Attempts','Reason','Business'];
+  if(d.hub)cols.push('Hub');
+  if(d.courier)cols.push('Courier');
+  cols.push('Scheduled At');
+  hdrRow(ws,cols,cols.map(x=>x==='Reason'?40:16));
+  rows.forEach(o=>{
+    const v=[o.tn,o.mail,o.bucket,o.type,o.age==null?'':o.age,o.att,o.rsn,o.biz];
+    if(d.hub)v.push(o.raw[d.hub]);
+    if(d.courier)v.push(o.raw[d.courier]);
+    v.push(o.s?`${two(o.s.d)}-${two(o.s.m)}-${o.s.y} ${two(o.s.h)}:${two(o.s.mi)}`:'');
+    const row=ws.addRow(v);
+    row.getCell(1).numFmt='0';
+  });
+  return await wb.xlsx.writeBuffer();
+}
+async function buildQualityWorkbook(){
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Data check');
+  hdrRow(ws,['Item','Value','Note'],[34,12,70]);
+  (S.qualityItems||[]).forEach(it=>ws.addRow([it.label,it.val,it.note]));
+  return await wb.xlsx.writeBuffer();
+}
+async function buildCompareWorkbook(){
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Compare');
+  hdrRow(ws,['Bucket','This file','Other file','Change'],[26,14,14,12]);
+  const a=counts(S.rows),b=counts(S.cmp?S.cmp.rows:[]);
+  const all=[...new Set([...Object.keys(a),...Object.keys(b)])].sort((x,y)=>S.order.indexOf(x)-S.order.indexOf(y));
+  all.forEach(k=>{const x=a[k]||0,y=b[k]||0;ws.addRow([k,x,y,x-y])});
+  ws.addRow(['Total',S.rows.length,S.cmp?S.cmp.rows.length:0,S.rows.length-(S.cmp?S.cmp.rows.length:0)]).font={bold:true};
+  if(S.cmp)ws.addRow(['Other file',S.cmp.name||'','','']);
+  return await wb.xlsx.writeBuffer();
+}
+async function exportCurrent(){
+  const tab=S.tab;
+  try{
+    if(tab==='rows')return await exportRows();
+    if(tab==='mail'){
+      const n=S.rows.filter(o=>o.mail).length;
+      if(!n)return say('Mail is empty.',1);
+      download(await buildMailWorkbook(),`Mail_${cycleTag()}.xlsx`);
+      return say(`Downloading Mail_${cycleTag()}.xlsx — ${num(n)} rows.`,0,'ok');
+    }
+    if(tab==='quality'){
+      download(await buildQualityWorkbook(),`Data_check_${cycleTag()}.xlsx`);
+      return say(`Downloading Data_check_${cycleTag()}.xlsx.`,0,'ok');
+    }
+    if(tab==='compare'){
+      if(!S.cmp)return say('Choose a second file first.',1);
+      download(await buildCompareWorkbook(),`Compare_${cycleTag()}.xlsx`);
+      return say(`Downloading Compare_${cycleTag()}.xlsx.`,0,'ok');
+    }
+    download(await buildOverviewWorkbook(),`Overview_${cycleTag()}.xlsx`);
+    return say(`Downloading Overview_${cycleTag()}.xlsx.`,0,'ok');
+  }catch(e){say('The file could not be built: '+(e&&e.message||e),1)}
+}
+
 /* ---------- glue ---------- */
 function say(t,err,cls){
   const m=$('msg');m.textContent=t||'';
@@ -1118,6 +1245,8 @@ function refresh(rebuildFilters=true){
 }
 function setTab(name){
   S.tab=name;
+  const lbl=$('exportTabLabel');
+  if(lbl)lbl.textContent='Export '+({overview:'Overview',rows:'Shipments',mail:'Mail',quality:'Data check',compare:'Compare'}[name]||'');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===name));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+name));
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1135,10 +1264,10 @@ async function handleFile(file){
     recompute();
     S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};
     S.cmp=null;S.sort={k:'',dir:1};
-    $('fname').textContent=file.name;
+    $('fname').textContent=file.name;S.fileName=file.name;
     $('fmeta').textContent=`${num(S.rows.length)} shipments · ${num(S.hdr.length)} columns`;
     $('groupBy').innerHTML='';$('cmpName').textContent='no second file';
-    $('intro').hidden=true;$('app').hidden=false;
+    $('intro').hidden=true;$('app').hidden=false;$('tabbar').hidden=false;
     $('slaDays').value=S.cfg.slaDays;$('wpHours').value=S.cfg.wpHours;
     refresh();setTab('overview');say('');
   }catch(e){say('Could not read the file: '+(e&&e.message||e),1)}
@@ -1146,7 +1275,7 @@ async function handleFile(file){
 function resetAll(){
   S.rows=[];S.hdr=[];S.view=[];S.cmp=null;S.dropped=0;S.extraCols=[];
   S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};
-  $('app').hidden=true;$('intro').hidden=false;$('f').value='';$('f2').value='';
+  $('app').hidden=true;$('intro').hidden=false;$('f').value='';$('f2').value='';$('tabbar').hidden=true;
   $('groupBy').innerHTML='';say('');
 }
 
@@ -1176,6 +1305,7 @@ function resetAll(){
   $('btnXlsx').addEventListener('click',exportXlsx);
   $('btnCsv').addEventListener('click',exportCsv);
   $('btnExportRows').addEventListener('click',exportRows);
+  $('btnExportTab').addEventListener('click',exportCurrent);
   $('kpiTotal').addEventListener('click',()=>{clearFilters();S.extraCols=[];refresh();setTab('rows')});
   $('kpiMail').addEventListener('click',()=>{const on=S.f.mail;clearFilters();S.extraCols=[];S.f.mail=!on;refresh();setTab(on?'overview':'mail')});
   $('kpiEmpty').addEventListener('click',()=>{const on=S.f.empty;clearFilters();S.extraCols=[];S.f.empty=!on;refresh();setTab(on?'overview':'rows')});
@@ -1195,7 +1325,7 @@ function resetAll(){
       renderCompare();setTab('compare');
     }catch(err){$('cmpName').textContent='Could not read that file: '+(err&&err.message||err)}
   });
-  window.__CB={S,refresh,setTab,handleFile,recompute,exportXlsx,buildWorkbook,exportRows,buildRowsWorkbook};
+  window.__CB={S,refresh,setTab,handleFile,recompute,exportXlsx,buildWorkbook,exportRows,buildRowsWorkbook,exportCurrent,buildOverviewWorkbook,buildMailWorkbook,buildQualityWorkbook,buildCompareWorkbook};
 })();
 function recomputeCmp(){
   if(!S.cmp)return;
