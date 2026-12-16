@@ -276,7 +276,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-rows">
       <div class="card">
-        <h3 class="sec">الشحنات <span class="hint">دوس على أي صف تشوف بياناته كلها</span></h3>
+        <h3 class="sec">الشحنات <span class="hint">دوس على أي صف تشوف بياناته كلها</span><span class="spacer"></span><button class="btn sm" id="btnExportRows" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="exportRowsLabel">Export</span></button></h3>
         <p class="note" id="rowsCaption" style="margin:0 0 8px"></p>
         <div class="tablewrap" id="rowsWrap"></div>
         <div class="pager" id="pager"></div>
@@ -588,6 +588,8 @@ function renderTop(){
     el.append(b);
   });
   $('xlsxLabel').textContent=S.view.length===S.rows.length?'نزّل ملف الـ Cycle':`نزّل ملف الـ Cycle (${num(S.view.length)})`;
+  const erl=$('exportRowsLabel');
+  if(erl)erl.textContent=`Export (${num(S.view.length)})`;
   $('tRows').textContent=num(S.view.length);
   $('tMail').textContent=num(S.rows.filter(o=>o.mail).length);
 }
@@ -980,6 +982,34 @@ async function buildWorkbook(rows){
   o.views=[{x:0,y:0,width:12000,height:20000,firstSheet:0,activeTab:1,visibility:'visible'}];
   return await o.xlsx.writeBuffer();
 }
+async function buildRowsWorkbook(rows){
+  const cols=rowCols();
+  const wb=new ExcelJS.Workbook();
+  const ws=wb.addWorksheet('Shipments');
+  ws.columns=cols.map(([k,label])=>({header:label,width:k==='reason'?42:(k==='sched'?18:16)}));
+  rows.forEach(o=>{
+    const vals=cols.map(([k])=>{const v=cellVal(o,k);return v==null?'':v});
+    const row=ws.addRow(vals);
+    const i=cols.findIndex(c=>c[0]==='tn');
+    if(i>=0)row.getCell(i+1).numFmt='0';
+  });
+  head(ws);
+  ws.properties.tabColor={argb:'FFE30613'};
+  return await wb.xlsx.writeBuffer();
+}
+async function exportRows(){
+  const rows=sortRows(S.view);
+  if(!rows.length)return say('مفيش شحنات في الفلتر ده.',1);
+  try{
+    const buf=await buildRowsWorkbook(rows);
+    const cd=new Date(S.cfg.cycleDay*DAY);
+    const name=`Shipments_${two(cd.getUTCMonth()+1)}-${two(cd.getUTCDate())}.xlsx`;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download=name;document.body.append(a);a.click();a.remove();
+    say(`بدأ تنزيل ${name} — ${num(rows.length)} شحنة.`,0,'ok');
+  }catch(e){say('الملف ماطلعش: '+(e&&e.message||e),1)}
+}
 async function exportXlsx(){
   const rows=S.view;
   if(!rows.length)return say('مفيش شحنات في الفلتر ده.',1);
@@ -1093,6 +1123,7 @@ function resetAll(){
   document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.tab)));
   $('btnXlsx').addEventListener('click',exportXlsx);
   $('btnCsv').addEventListener('click',exportCsv);
+  $('btnExportRows').addEventListener('click',exportRows);
   $('kpiTotal').addEventListener('click',()=>{clearFilters();S.extraCols=[];refresh();setTab('rows')});
   $('kpiMail').addEventListener('click',()=>{const on=S.f.mail;clearFilters();S.extraCols=[];S.f.mail=!on;refresh();setTab(on?'overview':'mail')});
   $('kpiEmpty').addEventListener('click',()=>{const on=S.f.empty;clearFilters();S.extraCols=[];S.f.empty=!on;refresh();setTab(on?'overview':'rows')});
@@ -1112,7 +1143,7 @@ function resetAll(){
       renderCompare();setTab('compare');
     }catch(err){$('cmpName').textContent='الملف ماتقراش: '+(err&&err.message||err)}
   });
-  window.__CB={S,refresh,setTab,handleFile,recompute,exportXlsx,buildWorkbook};
+  window.__CB={S,refresh,setTab,handleFile,recompute,exportXlsx,buildWorkbook,exportRows,buildRowsWorkbook};
 })();
 function recomputeCmp(){
   if(!S.cmp)return;
