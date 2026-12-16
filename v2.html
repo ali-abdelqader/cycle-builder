@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bosta Cycle Builder · v2</title>
-<meta name="description" content="Bosta Cycle Builder v2: dashboard تفاعلي لسايكل الشحنات من إكسبورت الـ Deliveries.">
+<title>Bosta Cycle Builder</title>
+<meta name="description" content="Bosta Cycle Builder: read the Deliveries export, review the Cycle, download the workbook.">
 <meta name="robots" content="noindex">
 <style>
 :root{
@@ -23,14 +23,14 @@ body{
   min-height:100vh;display:flex;flex-direction:column;
   background:radial-gradient(1100px 360px at 50% -150px,#ffe4e7 0%,rgba(255,228,231,0) 72%),var(--bg);
   color:var(--ink);
-  font-family:"SF Arabic","Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased;
 }
 button,input,select{font:inherit;color:inherit}
 .ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 /* app bar */
 .top{background:var(--card);border-top:3px solid var(--red);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
-.top-in{display:flex;align-items:center;gap:12px;height:56px;max-width:1280px;margin:0 auto;padding:0 18px}
+.top-in{display:flex;align-items:center;gap:12px;height:54px;max-width:1600px;margin:0 auto;padding:0 22px}
 .brand{display:flex;align-items:center;gap:9px;line-height:0}
 .brand svg{height:22px;width:auto;display:block}
 .sep{width:1px;height:18px;background:var(--line)}
@@ -39,7 +39,8 @@ button,input,select{font:inherit;color:inherit}
 .top-note{margin-inline-start:auto;display:flex;align-items:center;gap:6px;color:var(--faint);font-size:12px;white-space:nowrap}
 .top-note svg{width:13px;height:13px;flex:none}
 /* shell */
-.shell{flex:1 0 auto;width:100%;max-width:1280px;margin:0 auto;padding:18px 18px 56px}
+.shell{flex:1 0 auto;width:100%;max-width:1600px;margin:0 auto;padding:16px 22px 40px}
+.card,.tablewrap,.panel{max-width:100%;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 /* drop */
 .drop{
@@ -108,7 +109,7 @@ button,input,select{font:inherit;color:inherit}
 .filters select,.filters input[type=search]{
   border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:#fff;font-size:13px;max-width:210px
 }
-.filters input[type=search]{min-width:210px}
+.filters input[type=search]{min-width:230px;flex:1 1 240px;max-width:380px}
 .filters select.on{border-color:var(--red);background:var(--red-tint)}
 .f-count{font-size:12px;color:var(--muted);margin-inline-start:auto;white-space:nowrap}
 .f-count b{color:var(--ink)}
@@ -133,7 +134,7 @@ button,input,select{font:inherit;color:inherit}
 h3.sec{font-size:13px;font-weight:750;margin:0 0 10px;color:var(--ink);display:flex;align-items:center;gap:8px}
 h3.sec .hint{font-weight:500;color:var(--faint);font-size:12px}
 /* pivot table */
-.tablewrap{overflow:auto;max-height:min(60vh,560px);border:1px solid var(--line);border-radius:10px}
+.tablewrap{overflow:auto;max-height:calc(100vh - 340px);min-height:220px;border:1px solid var(--line);border-radius:10px}
 table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
 th,td{padding:6px 9px;text-align:start;white-space:nowrap;border-bottom:1px solid var(--line-soft)}
 thead th{position:sticky;top:0;background:var(--panel);z-index:2;font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--line)}
@@ -172,7 +173,6 @@ tfoot td{font-weight:750;background:var(--panel);border-top:1px solid var(--line
 .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:12.5px;align-items:start}
 .kv dt{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .kv dd{margin:0;word-break:break-word}
-.kv dd.ltr{text-align:right}
 .pill{display:inline-block;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:700}
 .note{color:var(--muted);font-size:12px;margin:8px 0 0}
 .warnbox{border:1px solid #ffd9a8;background:#fffaf0;color:#6b4a00;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-bottom:12px}
@@ -181,8 +181,33 @@ tfoot td{font-weight:750;background:var(--panel);border-top:1px solid var(--line
 .record .kv{grid-template-columns:150px minmax(0,1fr);max-width:620px}
 .pager{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 0 0;font-size:12.5px;color:var(--muted)}
 footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
-.foot{max-width:1280px;margin:0 auto;padding:12px 18px;display:flex;justify-content:space-between;gap:12px;color:var(--faint);font-size:11.5px;flex-wrap:wrap}
+.foot{max-width:1600px;margin:0 auto;padding:10px 22px;display:flex;justify-content:space-between;gap:12px;color:var(--faint);font-size:11.5px;flex-wrap:wrap}
 .foot b{color:var(--muted)}
+
+/* laptop heights: tighten the chrome so the tables get the room */
+@media (max-height:880px){
+  body{font-size:14px}
+  .shell{padding:12px 18px 28px}
+  .top-in{height:48px}
+  .toolbar{padding:8px 12px;margin-bottom:9px}
+  .kpis{gap:8px;margin-bottom:9px}
+  .kpi{padding:8px 12px}
+  .kpi .n{font-size:22px;line-height:1.1}
+  .kpi .s{font-size:11px}
+  .chips{gap:6px;margin-bottom:9px}
+  .chip{padding:4px 9px;font-size:12px}
+  .filters{padding:8px 10px;margin-bottom:9px;gap:6px}
+  .filters select,.filters input[type=search]{padding:5px 8px;font-size:12.5px}
+  .activefilters{margin:0 0 9px}
+  .tabs{margin-bottom:9px}
+  .tab{padding:7px 12px;font-size:13px}
+  .panel .card{padding:11px 12px}
+  h3.sec{margin-bottom:7px}
+  .tablewrap{max-height:calc(100vh - 300px)}
+}
+@media (max-width:1100px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
 @media (max-width:900px){
   .kpis{grid-template-columns:repeat(2,1fr)}
   .grid2{grid-template-columns:1fr}
@@ -197,20 +222,20 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
     <span class="brand" id="logo"></span>
     <span class="sep"></span>
     <span class="product">Cycle Builder</span>
-    <span class="top-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>الحساب على الجهاز</span>
+    <span class="top-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>Calculated on this device</span>
   </div>
 </header>
 
 <main class="shell">
-  <div id="libwait" class="card" style="padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--muted)">بنجهّز الأداة…</div>
+  <div id="libwait" class="card" style="padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--muted)">Loading the tool…</div>
 
   <section id="intro">
-    <p class="lede">ارفع إكسبورت الـ Deliveries، وشوف الـ Cycle قبل ما تنزّله. كل رقم تدوس عليه يفتح شحناته، وتفلتر براحتك. وملف الـ Cycle بينزل من هنا بنفس القواعد.</p>
+    <p class="lede">Drop the Deliveries export and check the Cycle before you download it. Click any number to open the shipments behind it, filter as you like, and the Cycle file comes out with the same rules as always.</p>
     <label class="drop" id="drop">
       <input type="file" id="f" accept=".xlsx" hidden>
       <span class="drop-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg></span>
-      <b>اسحب ملف الإكسبورت هنا</b>
-      <span class="sub">أو دوس واختار ملف <span class="mono">.xlsx</span> من جهازك</span>
+      <b>Drop the Deliveries export here</b>
+      <span class="sub">or click to choose the <span class="mono">.xlsx</span> from your device</span>
     </label>
     </section>
 
@@ -219,28 +244,28 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
   <section id="app" hidden>
     <div class="card toolbar">
       <div class="file-chip"><b id="fname">—</b><span id="fmeta" class="ltr"></span></div>
-      <label class="field">تاريخ الـ Cycle <input type="date" id="cycleDate"></label>
-      <button class="btn ghost sm" id="btnReset" type="button">ملف تاني</button>
-      <button class="btn ghost sm" id="btnRules" type="button">القواعد</button>
+      <label class="field">Cycle date <input type="date" id="cycleDate"></label>
+      <button class="btn ghost sm" id="btnReset" type="button">Change file</button>
+      <button class="btn ghost sm" id="btnRules" type="button">Rules</button>
       <span class="spacer"></span>
-      <button class="btn" id="btnCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>نزّل CSV</button>
-      <button class="btn primary" id="btnXlsx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="xlsxLabel">نزّل ملف الـ Cycle</span></button>
+      <button class="btn" id="btnCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>Download CSV</button>
+      <button class="btn primary" id="btnXlsx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="xlsxLabel">Download Cycle</span></button>
     </div>
 
     <div class="card" id="rules" style="padding:12px 14px;margin-bottom:12px;display:none">
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
-        <label class="field">الـ SLA بعد <input type="number" id="slaDays" min="1" max="60" step="1"> يوم</label>
-        <label class="field">الـ WP بعد <input type="number" id="wpHours" min="1" max="240" step="1"> ساعة من Exception time</label>
-        <span class="note" style="margin:0">الافتراضي 8 أيام و48 ساعة. أول ما تغيّر رقم، الشحنات كلها بتتحسب تاني على طول.</span>
-        <button class="btn ghost sm spacer" id="btnRulesReset" type="button">رجّع زي الأول</button>
+        <label class="field">SLA after <input type="number" id="slaDays" min="1" max="60" step="1"> days</label>
+        <label class="field">WP after <input type="number" id="wpHours" min="1" max="240" step="1"> hours from Exception time</label>
+        <span class="note" style="margin:0">Defaults are 8 days and 48 hours. Change a number and every shipment is recalculated immediately.</span>
+        <button class="btn ghost sm spacer" id="btnRulesReset" type="button">Reset to defaults</button>
       </div>
     </div>
 
     <div class="kpis">
-      <button class="kpi blue" id="kpiTotal" type="button"><span class="bar"></span><span class="k">الشحنات</span><span class="n" id="kTotal">—</span><span class="s" id="kTotalSub">في الملف</span></button>
+      <button class="kpi blue" id="kpiTotal" type="button"><span class="bar"></span><span class="k">Shipments</span><span class="n" id="kTotal">—</span><span class="s" id="kTotalSub">in the file</span></button>
       <button class="kpi red" id="kpiMail" type="button"><span class="bar"></span><span class="k">Mail</span><span class="n" id="kMail">—</span><span class="s" id="kMailSub">—</span></button>
-      <button class="kpi amber" id="kpiSla" type="button"><span class="bar"></span><span class="k">SLA 0 ATM</span><span class="n" id="kSla0">—</span><span class="s">8 أيام أو أكتر ومفيش محاولة</span></button>
-      <button class="kpi green" id="kpiEmpty" type="button"><span class="bar"></span><span class="k">Empty Location</span><span class="n" id="kEmpty">—</span><span class="s" id="kEmptySub">مجدول بعد النهاردة ومفيش لوكيشن</span></button>
+      <button class="kpi amber" id="kpiSla" type="button"><span class="bar"></span><span class="k">SLA 0 ATM</span><span class="n" id="kSla0">—</span><span class="s">8+ days, no attempt</span></button>
+      <button class="kpi green" id="kpiEmpty" type="button"><span class="bar"></span><span class="k">Empty Location</span><span class="n" id="kEmpty">—</span><span class="s" id="kEmptySub">scheduled after today, no location</span></button>
     </div>
 
     <div class="chips" id="chips"></div>
@@ -249,29 +274,29 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
     <div class="activefilters" id="activeFilters"></div>
 
     <div class="tabs" id="tabs">
-      <button class="tab on" data-tab="overview" type="button">نظرة عامة</button>
-      <button class="tab" data-tab="rows" type="button">الشحنات <span class="cnt" id="tRows"></span></button>
+      <button class="tab on" data-tab="overview" type="button">Overview</button>
+      <button class="tab" data-tab="rows" type="button">Shipments <span class="cnt" id="tRows"></span></button>
       <button class="tab" data-tab="mail" type="button">Mail <span class="cnt" id="tMail"></span></button>
-      <button class="tab" data-tab="quality" type="button">فحص الملف</button>
-      <button class="tab" data-tab="compare" type="button">مقارنة</button>
+      <button class="tab" data-tab="quality" type="button">Data check</button>
+      <button class="tab" data-tab="compare" type="button">Compare</button>
     </div>
 
     <section class="panel on" id="panel-overview">
       <div class="card" style="margin-bottom:12px">
-        <h3 class="sec">التوزيع حسب <span class="hint">دوس على أي خانة تشوف شحناتها</span></h3>
+        <h3 class="sec">Breakdown by <span class="hint">click any cell to see its shipments</span></h3>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
           <select id="groupBy" style="border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;max-width:260px"></select>
-          <span class="note" style="margin:0">إجمالي <b id="pivotN">—</b> شحنة</span>
+          <span class="note" style="margin:0"><b id="pivotN">—</b> shipments</span>
         </div>
         <div class="tablewrap" id="pivotWrap"></div>
       </div>
       <div class="grid2">
         <div class="card">
-          <h3 class="sec">الأسباب <span class="hint" id="causeScope">كل الملف</span></h3>
+          <h3 class="sec">Reasons <span class="hint" id="causeScope">whole file</span></h3>
           <div id="causes" class="cause"></div>
         </div>
         <div class="card">
-          <h3 class="sec">أعمار الشحنات</h3>
+          <h3 class="sec">Shipment age</h3>
           <div id="ages" class="cause"></div>
         </div>
       </div>
@@ -279,7 +304,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-rows">
       <div class="card">
-        <h3 class="sec">الشحنات <span class="hint">دوس على أي صف تشوف بياناته كلها</span><span class="spacer"></span><button class="btn sm" id="btnExportRows" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="exportRowsLabel">Export</span></button></h3>
+        <h3 class="sec">Shipments <span class="hint">click a row for every field</span><span class="spacer"></span><button class="btn sm" id="btnExportRows" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg><span id="exportRowsLabel">Export</span></button></h3>
         <p class="note" id="rowsCaption" style="margin:0 0 8px"></p>
         <div id="rowsRecord"></div>
         <div class="tablewrap" id="rowsWrap"></div>
@@ -289,7 +314,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-mail">
       <div class="card">
-        <h3 class="sec">Mail <span class="hint">WP 48 H · Cancel 48 H · SLA — كل شحنة في بند واحد بس</span></h3>
+        <h3 class="sec">Mail <span class="hint">WP 48 H · Cancel 48 H · SLA — one bucket per shipment</span></h3>
         <div class="tablewrap" id="mailWrap"></div>
         <div class="pager" id="mailPager"></div>
       </div>
@@ -297,17 +322,17 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel" id="panel-quality">
       <div class="card">
-        <h3 class="sec">فحص الملف <span class="hint">اللي بيتحسب غلط أو بيتسيب من غير ما تعرف</span></h3>
+        <h3 class="sec">Data check <span class="hint">what gets mis-counted or dropped without telling you</span></h3>
         <div id="quality"></div>
       </div>
     </section>
 
     <section class="panel" id="panel-compare">
       <div class="card">
-        <h3 class="sec">قارن بملف تاني <span class="hint">امبارح والنهاردة، أو هاب وهاب</span></h3>
+        <h3 class="sec">Compare with another file <span class="hint">yesterday against today, or hub against hub</span></h3>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-          <label class="btn" style="cursor:pointer"><input type="file" id="f2" accept=".xlsx" hidden>اختار الملف</label>
-          <span class="note" style="margin:0" id="cmpName">مفيش ملف تاني</span>
+          <label class="btn" style="cursor:pointer"><input type="file" id="f2" accept=".xlsx" hidden>Choose file</label>
+          <span class="note" style="margin:0" id="cmpName">no second file</span>
         </div>
         <div class="tablewrap" id="cmpWrap"></div>
       </div>
@@ -318,14 +343,14 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 <footer>
   <div class="foot">
     <span><b>Bosta</b> · Cycle Builder <span class="ltr">v2</span></span>
-    <span>الملف بيتقرا ويتحسب جوه المتصفح، ومفيش داتا بتطلع على سيرفر.</span>
+    <span>Everything is read and calculated in your browser. No data leaves the device.</span>
   </div>
 </footer>
 
 <div class="drawer" id="drawer">
   <div class="scrim" data-close="1"></div>
   <div class="sheet">
-    <header><span class="t" id="dTitle">الشيبمنت</span><button class="btn ghost sm x" data-close="1" type="button">إغلاق</button></header>
+    <header><span class="t" id="dTitle">Shipment</span><button class="btn ghost sm x" data-close="1" type="button">Close</button></header>
     <div class="body" id="dBody"></div>
   </div>
 </div>
@@ -470,7 +495,7 @@ async function parseFile(file){
   ws.getRow(1).eachCell((c,i)=>{const v=String(c.value==null?'':(c.value.text||c.value)).trim();if(v){hdr[v]=i;order.push(v)}});
   const need=['Business','Tracking Number','Picked-Up Date','Type','Number Of attempts','Scheduled At','Exception Reason','Exception time'];
   const miss=need.filter(k=>!hdr[k]);
-  if(miss.length)throw new Error('الملف ناقصه أعمدة: '+miss.join('، ')+'. اتأكد إنه إكسبورت الـ Deliveries من بوسطه.');
+  if(miss.length)throw new Error('Missing columns: '+miss.join(', ')+'. Check that this is the Deliveries export from Bosta.');
   S.hdr=order;
   detect();
   const rows=[]; let dropped=0;
@@ -487,7 +512,7 @@ async function parseFile(file){
     o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);
     rows.push(o);
   });
-  if(!rows.length)throw new Error('الملف مفيهوش شحنات.');
+  if(!rows.length)throw new Error('No shipments in this file.');
   return {rows,dropped};
 }
 function audit(){
@@ -502,11 +527,11 @@ function audit(){
 function clearFilters(){S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false}}
 function activeList(){
   const out=[];
-  if(S.f.q)out.push({k:'q',label:'بحث',val:S.f.q});
+  if(S.f.q)out.push({k:'q',label:'Search',val:S.f.q});
   [...S.f.buckets].forEach(b=>out.push({k:'bucket',bucket:b,label:'Cycle',val:labelFor(b)}));
   for(const col in S.f.cols){if(S.f.cols[col])out.push({k:'col',col,label:col,val:S.f.cols[col]})}
-  if(S.f.mail)out.push({k:'mail',label:'Mail',val:'لوحده'});
-  if(S.f.empty)out.push({k:'empty',label:'Empty Location',val:'لوحده'});
+  if(S.f.mail)out.push({k:'mail',label:'Mail',val:'only'});
+  if(S.f.empty)out.push({k:'empty',label:'Empty Location',val:'only'});
   return out;
 }
 function renderActive(){
@@ -515,12 +540,12 @@ function renderActive(){
   if(!list.length)return;
   const head=document.createElement('span');
   head.className='note';head.style.margin='0';
-  head.textContent='الفلتر:';
+  head.textContent='Filter:';
   el.append(head);
   list.forEach(it=>{
     const d=document.createElement('span');d.className='af';
     d.innerHTML=`<span class="lbl">${esc(it.label)}:</span><b>${esc(it.val)}</b>`;
-    const x=document.createElement('button');x.type='button';x.textContent='×';x.title='شيل الفلتر ده';
+    const x=document.createElement('button');x.type='button';x.textContent='×';x.title='Remove this filter';
     x.addEventListener('click',()=>{
       if(it.k==='q')S.f.q='';
       else if(it.k==='bucket')S.f.buckets.delete(it.bucket);
@@ -533,7 +558,7 @@ function renderActive(){
     d.append(x);el.append(d);
   });
   const all=document.createElement('button');
-  all.type='button';all.className='btn ghost sm';all.textContent='مسح';
+  all.type='button';all.className='btn ghost sm';all.textContent='Clear';
   all.addEventListener('click',()=>{clearFilters();S.extraCols=[];refresh()});
   el.append(all);
 }
@@ -562,13 +587,13 @@ function renderTop(){
   const sla0=S.rows.filter(o=>o.bucket===PARK).length;
   const empty=S.rows.filter(o=>o.el).length;
   $('kTotal').textContent=num(total);
-  $('kTotalSub').textContent=S.view.length===total?'في الملف':`${num(S.view.length)} بعد الفلتر`;
+  $('kTotalSub').textContent=S.view.length===total?'in the file':`${num(S.view.length)} after filter`;
   $('kMail').textContent=num(mail);
   const w=S.rows.filter(o=>o.mail==='WP 48 H').length,c=S.rows.filter(o=>o.mail==='Cancel 48 H').length,s=S.rows.filter(o=>o.mail==='SLA').length;
-  $('kMailSub').textContent=mail?`WP ${num(w)} · Cancel ${num(c)} · SLA ${num(s)}`:'مفيش حاجة';
+  $('kMailSub').textContent=mail?`WP ${num(w)} · Cancel ${num(c)} · SLA ${num(s)}`:'nothing';
   $('kSla0').textContent=num(sla0);
   $('kEmpty').textContent=S.dims.loc?num(empty):'—';
-  $('kEmptySub').textContent=S.dims.loc?'مجدول بعد النهاردة ومفيش لوكيشن':'العمود مش في الملف';
+  $('kEmptySub').textContent=S.dims.loc?'scheduled after today, no location':'column not in the export';
   $('kpiMail').classList.toggle('on',S.f.mail);
   $('kpiEmpty').classList.toggle('on',S.f.empty);
   $('kpiSla').classList.toggle('on',S.f.buckets.size===1&&S.f.buckets.has(PARK));
@@ -592,7 +617,7 @@ function renderTop(){
     });
     el.append(b);
   });
-  $('xlsxLabel').textContent=S.view.length===S.rows.length?'نزّل ملف الـ Cycle':`نزّل ملف الـ Cycle (${num(S.view.length)})`;
+  $('xlsxLabel').textContent=S.view.length===S.rows.length?'Download Cycle':`Download Cycle (${num(S.view.length)})`;
   const erl=$('exportRowsLabel');
   if(erl)erl.textContent=`Export (${num(S.view.length)})`;
   $('tRows').textContent=num(S.view.length);
@@ -606,7 +631,7 @@ function renderFilters(){
     if(!col||!vals.length)return;
     const s=document.createElement('select');
     s.className=S.f.cols[col]?'on':'';
-    s.innerHTML=`<option value="">${esc(label)}: الكل</option>`+vals.map(v=>`<option value="${esc(v)}"${S.f.cols[col]===v?' selected':''}>${esc(v.length>42?v.slice(0,42)+'…':v)}</option>`).join('');
+    s.innerHTML=`<option value="">${esc(label)}: All</option>`+vals.map(v=>`<option value="${esc(v)}"${S.f.cols[col]===v?' selected':''}>${esc(v.length>42?v.slice(0,42)+'…':v)}</option>`).join('');
     s.addEventListener('change',()=>{if(s.value)S.f.cols[col]=s.value;else delete S.f.cols[col];refresh()});
     wrap.append(s);
   };
@@ -620,22 +645,22 @@ function renderFilters(){
   mkSel('Hub',d.hub,dist(d.hub));
   mkSel('Zone',d.zone,dist(d.zone));
   mkSel('Courier',d.courier,dist(d.courier));
-  mkSel('النوع',d.type,dist(d.type));
-  mkSel('السبب',d.reason,dist(d.reason));
+  mkSel('Type',d.type,dist(d.type));
+  mkSel('Reason',d.reason,dist(d.reason));
   mkSel('Status',d.status,dist(d.status));
   const q=document.createElement('input');
-  q.type='search';q.placeholder='دوّر برقم شحنة أو بيزنس أو سبب';
+  q.type='search';q.placeholder='Search tracking no. or business';
   q.value=S.f.q;
   let t=null;
   q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{S.f.q=q.value.trim();refresh(true)},220)});
   wrap.prepend(q);
   const reset=document.createElement('button');
-  reset.type='button';reset.className='btn ghost sm';reset.textContent='مسح الفلاتر';
+  reset.type='button';reset.className='btn ghost sm';reset.textContent='Clear filters';
   reset.addEventListener('click',()=>{S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};renderFilters();refresh()});
   wrap.append(reset);
   const fc=document.createElement('span');
   fc.className='f-count';
-  fc.innerHTML=`<b>${num(S.view.length)}</b> من <b>${num(S.rows.length)}</b> شحنة`;
+  fc.innerHTML=`<b>${num(S.view.length)}</b> of <b>${num(S.rows.length)}</b> shipments`;
   wrap.append(fc);
 }
 
@@ -643,11 +668,11 @@ function renderFilters(){
 function renderPivot(){
   const sel=$('groupBy');
   if(!sel.options.length){
-    const dims=[['hub','Hub'],['zone','Zone'],['courier','Courier'],['business','Business'],['status','Status'],['type','النوع'],['reason','السبب'],['city','المدينة']];
+    const dims=[['hub','Hub'],['zone','Zone'],['courier','Courier'],['business','Business'],['status','Status'],['type','Type'],['reason','Reason'],['city','City']];
     let html='';
     dims.forEach(([k,label])=>{if(S.dims[k])html+=`<option value="${esc(S.dims[k])}">${label} (${esc(S.dims[k])})</option>`});
     const rest=S.hdr.filter(h=>!Object.values(S.dims).includes(h));
-    html+='<optgroup label="أي عمود في الملف">'+rest.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join('')+'</optgroup>';
+    html+='<optgroup label="Any column in the export">'+rest.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join('')+'</optgroup>';
     sel.innerHTML=html;
     if(S.groupBy)sel.value=S.groupBy;
     sel.addEventListener('change',()=>{S.groupBy=sel.value;renderPivot()});
@@ -655,17 +680,17 @@ function renderPivot(){
   const col=S.groupBy;
   const rows=S.view;
   const buckets=S.order.filter(b=>rows.some(o=>o.bucket===b));
-  if(!col){$('pivotWrap').innerHTML='<div class="empty">مفيش عمود للتوزيع.</div>';return}
+  if(!col){$('pivotWrap').innerHTML='<div class="empty">No column to break down by.</div>';return}
   const g=new Map();
   rows.forEach(o=>{
-    const v=String(o.raw[col]==null?'':o.raw[col]).trim()||'(فاضي)';
+    const v=String(o.raw[col]==null?'':o.raw[col]).trim()||'(empty)';
     let e=g.get(v);if(!e){e={n:0,b:{}};g.set(v,e)}
     e.n++;e.b[o.bucket]=(e.b[o.bucket]||0)+1;
   });
   const list=[...g.entries()].sort((a,b)=>b[1].n-a[1].n);
   $('pivotN').textContent=num(rows.length);
-  if(!list.length){$('pivotWrap').innerHTML='<div class="empty">مفيش شحنات بالفلتر ده.</div>';return}
-  let h=`<table><thead><tr><th>${esc(col)}</th>`+buckets.map(b=>`<th class="num" title="${esc(b)}">${esc(labelFor(b).replace(/_/g,' '))}</th>`).join('')+'<th class="num">الإجمالي</th></tr></thead><tbody>';
+  if(!list.length){$('pivotWrap').innerHTML='<div class="empty">No shipments match this filter.</div>';return}
+  let h=`<table><thead><tr><th>${esc(col)}</th>`+buckets.map(b=>`<th class="num" title="${esc(b)}">${esc(labelFor(b).replace(/_/g,' '))}</th>`).join('')+'<th class="num">Total</th></tr></thead><tbody>';
   list.slice(0,200).forEach(([k,e])=>{
     h+=`<tr><td title="${esc(k)}">${esc(k.length>46?k.slice(0,46)+'…':k)}</td>`;
     buckets.forEach(b=>{
@@ -674,13 +699,13 @@ function renderPivot(){
     });
     h+=`<td class="num"><b>${num(e.n)}</b></td></tr>`;
   });
-  h+='</tbody><tfoot><tr><td>الإجمالي</td>'+buckets.map(b=>{const n=rows.filter(o=>o.bucket===b).length;return `<td class="num">${num(n)}</td>`}).join('')+`<td class="num">${num(rows.length)}</td></tr></tfoot></table>`;
+  h+='</tbody><tfoot><tr><td>Total</td>'+buckets.map(b=>{const n=rows.filter(o=>o.bucket===b).length;return `<td class="num">${num(n)}</td>`}).join('')+`<td class="num">${num(rows.length)}</td></tr></tfoot></table>`;
   $('pivotWrap').innerHTML=h;
   $('pivotWrap').querySelectorAll('td.click').forEach(td=>{
     td.addEventListener('click',()=>{
       const g=td.dataset.g;
       clearFilters();
-      S.f.cols[col]=g==='(فاضي)'?'':g;
+      S.f.cols[col]=g==='(empty)'?'':g;
       S.f.buckets=new Set([td.dataset.b]);
       S.extraCols=[col];
       refresh();setTab('rows');
@@ -691,35 +716,35 @@ function renderPivot(){
 /* ---------- render: causes + ages ---------- */
 function bars(el,items,unit){
   el.textContent='';
-  if(!items.length){el.innerHTML='<div class="empty">مفيش بيانات.</div>';return}
+  if(!items.length){el.innerHTML='<div class="empty">No data.</div>';return}
   const max=Math.max(...items.map(i=>i.n));
   items.forEach(i=>{
     const r=document.createElement('div');r.className='cause-row';
-    r.innerHTML=`<div class="t"><i style="width:${Math.round(i.n/max*100)}%"></i><span>${esc(i.k||'(فاضي)')}</span></div><div class="v">${num(i.n)}</div>`;
+    r.innerHTML=`<div class="t"><i style="width:${Math.round(i.n/max*100)}%"></i><span>${esc(i.k||'(empty)')}</span></div><div class="v">${num(i.n)}</div>`;
     el.append(r);
   });
 }
 function renderCauses(){
   const rows=S.view;
-  const scope=[...S.f.buckets].join(' · ')||(S.f.mail?'Mail':'كل الملف');
+  const scope=[...S.f.buckets].join(' · ')||(S.f.mail?'Mail':'whole file');
   $('causeScope').textContent=scope;
   const m=new Map();
   rows.forEach(o=>{const k=String(o.rsn||'').trim();if(k)m.set(k,(m.get(k)||0)+1)});
   bars($('causes'),[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>({k,n})));
-  const ag={};const labels=[['0-2 يوم',0,2],['3-7 يوم',3,7],['8-14 يوم',8,14],['15+ يوم',15,1e9]];
+  const ag={};const labels=[['0-2 days',0,2],['3-7 days',3,7],['8-14 days',8,14],['15+ days',15,1e9]];
   const items=labels.map(([k,a,b])=>({k,n:rows.filter(o=>o.age!=null&&o.age>=a&&o.age<=b).length}));
-  items.push({k:'تاريخ مش مقروء',n:rows.filter(o=>o.age==null).length});
+  items.push({k:'unreadable date',n:rows.filter(o=>o.age==null).length});
   bars($('ages'),items.filter(i=>i.n));
 }
 /* ---------- render: rows table ---------- */
 function rowCols(){
   const d=S.dims;
-  const c=[['tn','رقم التتبع'],['bucket','Cycle'],['type','Type'],['biz','Business']];
+  const c=[['tn','Tracking Number'],['bucket','Cycle'],['type','Type'],['biz','Business']];
   if(d.hub)c.push(['hub','Hub']);
   if(d.zone)c.push(['zone','Zone']);
   if(d.courier)c.push(['courier','Courier']);
   if(d.status)c.push(['status','Status']);
-  c.push(['age','العمر'],['att','محاولات'],['sched','Scheduled'],['reason','السبب']);
+  c.push(['age','Age'],['att','Attempts'],['sched','Scheduled At'],['reason','Reason']);
   (S.extraCols||[]).forEach(col=>{if(!c.some(x=>x[0]===col)&&!Object.values(S.dims).includes(col))c.push([col,col])});
   return c;
 }
@@ -758,13 +783,13 @@ function renderRows(){
   if(S.page>pages)S.page=pages;
   const slice=rows.slice((S.page-1)*PSIZE,S.page*PSIZE);
   const bits=activeList().map(i=>i.val);
-  $('rowsCaption').textContent=bits.length?`الفلتر: ${bits.join(' · ')} — ${num(rows.length)} من ${num(S.rows.length)} شحنة`:`كل الشحنات — ${num(rows.length)}`;
+  $('rowsCaption').textContent=bits.length?`Filter: ${bits.join(' · ')} — ${num(rows.length)} of ${num(S.rows.length)} shipments`:`All shipments — ${num(rows.length)}`;
   const recEl=$('rowsRecord');
   if(tnQuery()&&rows.length&&rows.length<=10){
-    recEl.innerHTML=`<p class="note" style="margin:0 0 8px">بيانات الشحنة كاملة — كل أعمدة الملف</p>`+
+    recEl.innerHTML=`<p class="note" style="margin:0 0 8px">Full shipment record — every column in the export</p>`+
       rows.map(o=>`<div class="record">${recordHtml(o)}</div>`).join('');
   }else{recEl.textContent=''}
-  if(!rows.length){$('rowsWrap').innerHTML='<div class="empty">مفيش شحنات بالفلتر ده.</div>';$('pager').textContent='';return}
+  if(!rows.length){$('rowsWrap').innerHTML='<div class="empty">No shipments match this filter.</div>';$('pager').textContent='';return}
   let h='<table><thead><tr>'+cols.map(([k,label])=>{
     const on=S.sort.k===k;
     return `<th class="num" data-k="${k}" style="cursor:pointer">${esc(label)}${on?(S.sort.dir>0?' ↑':' ↓'):''}</th>`;
@@ -775,7 +800,7 @@ function renderRows(){
       if(k==='bucket'){const c=tcol(o.bucket);h+=`<td><span class="pill" title="${esc(o.bucket)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(o.bucket))}</span></td>`}
       else if(k==='tn')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
       else if(k==='sched')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
-      else if(k==='reason')h+=`<td title="${esc(cellVal(o,k))}">${esc(String(cellVal(o,k)||'').slice(0,38))}</td>`;
+      else if(k==='reason')h+=`<td title="${esc(cellVal(o,k))}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(String(cellVal(o,k)||'').slice(0,42))}</td>`;
       else h+=`<td>${esc(cellVal(o,k))}</td>`;
     });
     h+='</tr>';
@@ -793,9 +818,9 @@ function renderRows(){
     tr.style.cursor='pointer';
     tr.addEventListener('click',()=>openDrawer(S.view[+tr.dataset.i]));
   });
-  $('pager').innerHTML=`<button class="btn ghost sm" type="button" data-p="-1" ${S.page<=1?'disabled':''}>السابق</button>
-    <span>صفحة <b>${num(S.page)}</b> من <b>${num(pages)}</b> · ${num(rows.length)} شحنة</span>
-    <button class="btn ghost sm" type="button" data-p="1" ${S.page>=pages?'disabled':''}>التالي</button>`;
+  $('pager').innerHTML=`<button class="btn ghost sm" type="button" data-p="-1" ${S.page<=1?'disabled':''}>Previous</button>
+    <span>Page <b>${num(S.page)}</b> of <b>${num(pages)}</b> · ${num(rows.length)} shipments</span>
+    <button class="btn ghost sm" type="button" data-p="1" ${S.page>=pages?'disabled':''}>Next</button>`;
   $('pager').querySelectorAll('button[data-p]').forEach(b=>b.addEventListener('click',()=>{S.page+=+b.dataset.p;renderRows()}));
 }
 
@@ -805,9 +830,9 @@ function renderMail(){
   const pages=Math.max(1,Math.ceil(rows.length/PSIZE));
   if(S.mailPage>pages)S.mailPage=pages;
   const slice=rows.slice((S.mailPage-1)*PSIZE,S.mailPage*PSIZE);
-  if(!rows.length){$('mailWrap').innerHTML='<div class="empty">Mail فاضي — مفيش حاجة محتاجة Mail.</div>';$('mailPager').textContent='';return}
+  if(!rows.length){$('mailWrap').innerHTML='<div class="empty">Mail is empty — nothing needs a Mail row.</div>';$('mailPager').textContent='';return}
   const d=S.dims;
-  const cols=['رقم التتبع','البند','Cycle','Type','العمر','محاولات','السبب','البيزنس',d.hub?'Hub':'',d.courier?'Courier':''].filter(Boolean);
+  const cols=['Tracking Number','Bucket','Cycle','Type','Age','Attempts','Reason','Business',d.hub?'Hub':'',d.courier?'Courier':''].filter(Boolean);
   let h='<table><thead><tr>'+cols.map(c=>`<th class="num">${esc(c)}</th>`).join('')+'</tr></thead><tbody>';
   slice.forEach(o=>{
     const c=tcol(o.bucket);
@@ -825,9 +850,9 @@ function renderMail(){
       if(o)openDrawer(o);
     });
   });
-  $('mailPager').innerHTML=`<button class="btn ghost sm" type="button" data-p="-1" ${S.mailPage<=1?'disabled':''}>السابق</button>
-    <span>صفحة <b>${num(S.mailPage)}</b> من <b>${num(pages)}</b> · ${num(rows.length)} شيبمنت</span>
-    <button class="btn ghost sm" type="button" data-p="1" ${S.mailPage>=pages?'disabled':''}>التالي</button>`;
+  $('mailPager').innerHTML=`<button class="btn ghost sm" type="button" data-p="-1" ${S.mailPage<=1?'disabled':''}>Previous</button>
+    <span>Page <b>${num(S.mailPage)}</b> of <b>${num(pages)}</b> · ${num(rows.length)} shipments</span>
+    <button class="btn ghost sm" type="button" data-p="1" ${S.mailPage>=pages?'disabled':''}>Next</button>`;
   $('mailPager').querySelectorAll('button[data-p]').forEach(b=>b.addEventListener('click',()=>{S.mailPage+=+b.dataset.p;renderMail()}));
 }
 
@@ -843,26 +868,26 @@ function renderQuality(){
       <div style="text-align:end;font-weight:800;color:${col};font-variant-numeric:tabular-nums">${esc(val)}</div></div>`;
   };
   let h='';
-  h+=item('شيت الملف',S.sheet||'—',`${num(S.hdr.length)} عمود في الهيدر`,null);
-  h+=item('صفوف مقروءة',num(S.rows.length),'شحنة برقم تتبع صالح','ok');
-  h+=item('صفوف مش مقروءة',num(S.dropped),'مفيش رقم تتبع رقمي — بتتسيب بره الحساب',S.dropped?'bad':'ok');
-  h+=item('تاريخ استلام مش مقروء',num(S.badPU),'بتتحول لـ Missed من غير ما تعرف',S.badPU?'bad':'ok');
-  h+=item('تاريخ استلام فاضي',num(S.noPU),'نفس الحكاية — من غير عمر',S.noPU?'warn':'ok');
-  h+=item('Scheduled At مش مقروء',num(S.badSC),'الشيبمنت بيتحسب Missed',S.badSC?'bad':'ok');
-  h+=item('Scheduled At فاضي',num(S.noSC),'بيتحسب Missed',S.noSC?'warn':'ok');
-  h+=item('Exception time مش مقروء',num(S.badEX),'قاعدة الـ WP 48 ساعة مش هتشتغل على الصفوف دي',S.badEX?'warn':'ok');
-  h+=item('أرقام تتبع مكررة',num(S.dupN),'الصفوف اللي رقمها متكرر — بتتحسب مرتين',S.dupN?'warn':'ok');
-  h+=item('أنواع Type مش معروفة',num(unknown.length),unknown.length?unknown.join(' · '):'كل الأنواع معروفة','');
-  h+=item('أعمدة اختيارية مش موجودة',num(missing.length),missing.length?missing.join(' · '):'كل الأعمدة الاختيارية موجودة',missing.length?'warn':'ok');
+  h+=item('Sheet',S.sheet||'—',`${num(S.hdr.length)} columns in the header`,null);
+  h+=item('Rows read',num(S.rows.length),'shipments with a valid tracking number','ok');
+  h+=item('Rows dropped',num(S.dropped),'no numeric tracking number — left out of the count',S.dropped?'bad':'ok');
+  h+=item('Unreadable Picked-Up Date',num(S.badPU),'these turn into Missed without telling you',S.badPU?'bad':'ok');
+  h+=item('Empty Picked-Up Date',num(S.noPU),'same effect — no age, so no SLA',S.noPU?'warn':'ok');
+  h+=item('Unreadable Scheduled At',num(S.badSC),'the shipment is counted as Missed',S.badSC?'bad':'ok');
+  h+=item('Empty Scheduled At',num(S.noSC),'counted as Missed',S.noSC?'warn':'ok');
+  h+=item('Unreadable Exception time',num(S.badEX),'the WP 48 H rule cannot run on these rows',S.badEX?'warn':'ok');
+  h+=item('Duplicate tracking numbers',num(S.dupN),'these rows are counted twice',S.dupN?'warn':'ok');
+  h+=item('Unrecognised Type values',num(unknown.length),unknown.length?unknown.join(' · '):'every Type is recognised','');
+  h+=item('Optional columns missing',num(missing.length),missing.length?missing.join(' · '):'all optional columns present',missing.length?'warn':'ok');
   $('quality').innerHTML=h;
 }
 
 /* ---------- render: compare ---------- */
 function renderCompare(){
-  if(!S.cmp){$('cmpWrap').innerHTML='<div class="empty">اختار ملف تاني وتشوف الفرق في كل بند.</div>';return}
+  if(!S.cmp){$('cmpWrap').innerHTML='<div class="empty">Choose a second file to see the difference per bucket.</div>';return}
   const a=counts(S.rows),b=counts(S.cmp.rows);
   const all=[...new Set([...Object.keys(a),...Object.keys(b)])].sort((x,y)=>(S.order.indexOf(x)-S.order.indexOf(y)));
-  let h='<table><thead><tr><th>البند</th><th class="num">الملف الحالي</th><th class="num">الملف التاني</th><th class="num">الفرق</th></tr></thead><tbody>';
+  let h='<table><thead><tr><th>Bucket</th><th class="num">This file</th><th class="num">Other file</th><th class="num">Change</th></tr></thead><tbody>';
   all.forEach(k=>{
     const x=a[k]||0,y=b[k]||0,dd=x-y;
     const c=tcol(k);
@@ -870,7 +895,7 @@ function renderCompare(){
       <td class="num" style="color:${dd>0?'var(--bad)':dd<0?'var(--ok)':'var(--faint)'};font-weight:700">${dd>0?'+':''}${num(dd)}</td></tr>`;
   });
   const tx=S.rows.length,ty=S.cmp.rows.length,td=tx-ty;
-  h+=`</tbody><tfoot><tr><td>الإجمالي</td><td class="num">${num(tx)}</td><td class="num">${num(ty)}</td><td class="num">${td>0?'+':''}${num(td)}</td></tr></tfoot></table>`;
+  h+=`</tbody><tfoot><tr><td>Total</td><td class="num">${num(tx)}</td><td class="num">${num(ty)}</td><td class="num">${td>0?'+':''}${num(td)}</td></tr></tfoot></table>`;
   $('cmpWrap').innerHTML=h;
 }
 
@@ -887,13 +912,13 @@ function recordHtml(o){
     ${o.mail?`<span class="pill" style="background:#eef1f5;color:#0f1115">${esc(o.mail)}</span>`:''}
     ${o.el?'<span class="pill" style="background:#e8f3ee;color:#0b7a4b">Empty Location</span>':''}
   </div>
-  <h3 class="sec">الحساب</h3><dl class="kv">
-  ${kv('Cycle في الملف',o.bucket)}${kv('البيزنس',o.biz)}${kv('Type',o.type)}${kv('العمر (يوم)',o.age==null?'—':o.age)}${kv('عدد المحاولات',o.att)}
+  <h3 class="sec">Calculated</h3><dl class="kv">
+  ${kv('Cycle in the file',o.bucket)}${kv('Business',o.biz)}${kv('Type',o.type)}${kv('Age (days)',o.age==null?'—':o.age)}${kv('Attempts',o.att)}
   ${kv('Picked-Up Date',o.p?`${two(o.p.d)}-${two(o.p.m)}-${o.p.y} ${two(o.p.h)}:${two(o.p.mi)}`:(o.pu||'—'))}
   ${kv('Scheduled At',o.s?`${two(o.s.d)}-${two(o.s.m)}-${o.s.y} ${two(o.s.h)}:${two(o.s.mi)}`:(o.sc||'—'))}
   ${kv('Exception Reason',o.rsn)}${kv('Exception time',o.e?`${two(o.e.d)}-${two(o.e.m)}-${o.e.y} ${two(o.e.h)}:${two(o.e.mi)}`:(o.ex||'—'))}
   ${kv('Location Inside Hub',o.loc||'—')}
-  </dl><h3 class="sec" style="margin-top:16px">كل بيانات الإكسبورت <span class="hint">${num(S.hdr.length)} عمود</span></h3><dl class="kv">`;
+  </dl><h3 class="sec" style="margin-top:16px">All export fields <span class="hint">${num(S.hdr.length)} columns</span></h3><dl class="kv">`;
   S.hdr.forEach(k=>{
     let v=o.raw[k];
     if(v instanceof Date)v=`${two(v.getUTCDate())}-${two(v.getUTCMonth()+1)}-${v.getUTCFullYear()} ${two(v.getUTCHours())}:${two(v.getUTCMinutes())}`;
@@ -1018,7 +1043,7 @@ async function buildRowsWorkbook(rows,full){
 }
 async function exportRows(){
   const rows=sortRows(S.view);
-  if(!rows.length)return say('مفيش شحنات في الفلتر ده.',1);
+  if(!rows.length)return say('No shipments match this filter.',1);
   const full=tnQuery();
   try{
     const buf=await buildRowsWorkbook(rows,full);
@@ -1027,13 +1052,13 @@ async function exportRows(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=name;document.body.append(a);a.click();a.remove();
-    say(`بدأ تنزيل ${name} — ${num(rows.length)} شحنة.`,0,'ok');
-  }catch(e){say('الملف ماطلعش: '+(e&&e.message||e),1)}
+    say(`Downloading ${name} — ${num(rows.length)} shipments.`,0,'ok');
+  }catch(e){say('The file could not be built: '+(e&&e.message||e),1)}
 }
 async function exportXlsx(){
   const rows=S.view;
-  if(!rows.length)return say('مفيش شحنات في الفلتر ده.',1);
-  say('بنعمل الملف…');
+  if(!rows.length)return say('No shipments match this filter.',1);
+  say('Building the file…');
   try{
     const buf=await buildWorkbook(rows);
     const cd=new Date(S.cfg.cycleDay*DAY);
@@ -1041,12 +1066,12 @@ async function exportXlsx(){
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     a.download=name;document.body.append(a);a.click();a.remove();
-    say(`بدأ تنزيل ${name} — ${num(rows.length)} شحنة.`,0,'ok');
-  }catch(e){say('الملف ماطلعش: '+(e&&e.message||e),1)}
+    say(`Downloading ${name} — ${num(rows.length)} shipments.`,0,'ok');
+  }catch(e){say('The file could not be built: '+(e&&e.message||e),1)}
 }
 function exportCsv(){
   const rows=sortRows(S.view);
-  if(!rows.length)return say('مفيش شحنات في العرض الحالي.',1);
+  if(!rows.length)return say('No shipments match this filter.',1);;
   const d=S.dims;
   const cols=['Tracking Number','Bucket','Mail','Type','Business','Age','Attempts','Picked-Up Date','Scheduled At','Exception Reason','Exception time','Location Inside Hub'];
   [['hub','Hub'],['zone','Zone'],['courier','Courier'],['status','Status']].forEach(([k,label])=>{if(d[k])cols.push(label)});
@@ -1065,7 +1090,7 @@ function exportCsv(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`Cycle_view_${two(cd.getUTCMonth()+1)}-${two(cd.getUTCDate())}.csv`;
   document.body.append(a);a.click();a.remove();
-  say(`بدأ تنزيل CSV — ${num(rows.length)} شحنة.`,0,'ok');
+  say(`Downloading CSV — ${num(rows.length)} shipments.`,0,'ok');
 }
 
 /* ---------- glue ---------- */
@@ -1075,7 +1100,7 @@ function say(t,err,cls){
 }
 function updateCount(){
   const fc=document.querySelector('.f-count');
-  if(fc)fc.innerHTML=`<b>${num(S.view.length)}</b> من <b>${num(S.rows.length)}</b> شحنة`;
+  if(fc)fc.innerHTML=`<b>${num(S.view.length)}</b> of <b>${num(S.rows.length)}</b> shipments`;
 }
 function refresh(rebuildFilters=true){
   applyFilters();
@@ -1091,8 +1116,8 @@ function setTab(name){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function handleFile(file){
-  if(typeof ExcelJS==='undefined')return say('لسه بتحمّل. استنى ثانية وجرّب تاني.',1);
-  say('بنقرا الملف…');
+  if(typeof ExcelJS==='undefined')return say('Still loading. Give it a second and try again.',1);;
+  say('Reading the file…');
   try{
     const {rows,dropped}=await parseFile(file);
     S.rows=rows;S.dropped=dropped;
@@ -1104,12 +1129,12 @@ async function handleFile(file){
     S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false};
     S.cmp=null;S.sort={k:'',dir:1};
     $('fname').textContent=file.name;
-    $('fmeta').textContent=`${num(S.rows.length)} شحنة · ${num(S.hdr.length)} عمود`;
-    $('groupBy').innerHTML='';$('cmpName').textContent='مفيش ملف تاني';
+    $('fmeta').textContent=`${num(S.rows.length)} shipments · ${num(S.hdr.length)} columns`;
+    $('groupBy').innerHTML='';$('cmpName').textContent='no second file';
     $('intro').hidden=true;$('app').hidden=false;
     $('slaDays').value=S.cfg.slaDays;$('wpHours').value=S.cfg.wpHours;
     refresh();setTab('overview');say('');
-  }catch(e){say('مقدرناش نقرا الملف: '+(e&&e.message||e),1)}
+  }catch(e){say('Could not read the file: '+(e&&e.message||e),1)}
 }
 function resetAll(){
   S.rows=[];S.hdr=[];S.view=[];S.cmp=null;S.dropped=0;S.extraCols=[];
@@ -1124,7 +1149,7 @@ function resetAll(){
   logo.innerHTML='<svg width="111" height="34" viewBox="0 0 111 34" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32.6634 8.83273L17.7948 0.266462C17.2016 -0.0888208 16.4503 -0.0888208 15.8572 0.266462L0.9886 8.83273C0.39544 9.18801 0 9.81962 0 10.5302V23.0835C0 23.7941 0.355896 24.4257 0.9886 24.781L15.8572 33.3473C16.1735 33.5052 16.4899 33.6236 16.8458 33.6236C17.2016 33.6236 17.518 33.5447 17.8344 33.3473L32.7029 24.781C33.2961 24.4257 33.6915 23.7941 33.6915 23.0835V10.5302C33.6519 9.81962 33.2565 9.18801 32.6634 8.83273ZM30.2116 19.9649L24.715 16.8069L30.2116 13.6488V19.9649ZM16.8458 3.66139L28.7485 10.5302L16.8458 17.399L4.90345 10.5302L16.8458 3.66139ZM3.44032 13.6093L8.93695 16.7674L3.44032 19.9255V13.6093ZM16.8458 29.9129L4.90345 23.0441L12.3377 18.7412L15.8176 20.7545C16.134 20.9124 16.4503 21.0308 16.8062 21.0308C17.1621 21.0308 17.4785 20.9518 17.7948 20.7545L21.2747 18.7412L28.709 23.0441L16.8458 29.9129Z" fill="#E30613"/><path d="M65.6826 11.7934C61.57 11.7934 58.7229 14.5962 58.7229 18.6228C58.7229 22.6493 61.57 25.4521 65.6431 25.4521C69.7556 25.4521 72.6028 22.6493 72.6028 18.6228C72.6028 14.5962 69.7556 11.7934 65.6826 11.7934ZM65.6826 22.3335C63.5472 22.3335 62.2027 20.8729 62.2027 18.6228C62.2027 16.3726 63.5868 14.912 65.6826 14.912C67.7389 14.912 69.1625 16.4121 69.1625 18.6228C69.1229 20.8334 67.7389 22.3335 65.6826 22.3335Z" fill="#E30613"/><path d="M80.2743 17.2016C78.653 16.9648 77.2294 16.7674 77.2294 15.6621C77.2294 15.1094 77.6249 14.3988 79.4439 14.3988C80.907 14.3988 81.9747 15.0304 82.2911 16.1358L85.415 15.4252C84.7428 13.0567 82.6865 11.7539 79.6416 11.7539C76.2408 11.7539 73.9473 13.333 73.9473 15.7015C73.9473 19.0175 76.8735 19.4123 79.2462 19.7676C80.907 20.0044 82.3701 20.2018 82.3701 21.3861C82.3701 22.0177 81.8956 22.7677 79.6416 22.7677C77.9412 22.7677 76.7944 22.1361 76.4385 20.9913L73.3146 21.6229C74.0264 24.0704 76.1617 25.3731 79.5625 25.3731C83.3192 25.3731 85.6918 23.7941 85.6918 21.2676C85.7314 17.9911 82.7261 17.5569 80.2743 17.2016Z" fill="#E30613"/><path d="M92.2562 22.4914C91.228 22.4914 90.6348 21.7808 90.6348 20.5571V15.0305H95.9338V12.1487H90.6348V8.12217H87.1945V20.5965C87.1945 23.7151 88.9344 25.4916 91.9398 25.4916C94.5497 25.4916 96.2501 24.3073 96.8433 22.0966L94.0752 21.2282C93.7588 22.0177 93.1261 22.4914 92.2562 22.4914Z" fill="#E30613"/><path d="M107.639 13.8067L107.52 13.6488C106.65 12.425 105.227 11.7934 103.328 11.7934C99.8486 11.7934 97.3573 14.6752 97.3573 18.6227C97.3573 22.6098 99.8486 25.4916 103.249 25.4916C105.147 25.4916 106.571 24.8205 107.481 23.5178L107.599 23.3599V23.3993L108.271 25.1363H111V12.1882H108.271L107.639 13.8067ZM104.159 22.3335C102.142 22.3335 100.798 20.8729 100.798 18.5833C100.798 16.3332 102.103 14.8725 104.159 14.8725C106.215 14.8725 107.56 16.3332 107.56 18.5833C107.56 20.8334 106.176 22.3335 104.159 22.3335Z" fill="#E30613"/><path d="M51.4863 11.7937C49.6673 11.7937 48.2832 12.4253 47.3737 13.649L47.176 13.9254V8.16189H43.7357V25.1365H46.4642L47.176 23.3206L47.2946 23.4785C48.2437 24.8207 49.6673 25.4918 51.5258 25.4918C55.0057 25.4918 57.4179 22.689 57.4179 18.6625C57.3783 14.5965 54.9662 11.7937 51.4863 11.7937ZM50.6163 22.3337C49.0346 22.3337 47.176 21.7021 47.176 18.5835C47.176 16.2939 48.5205 14.8333 50.6559 14.8333C52.6331 14.8333 53.938 16.3334 53.938 18.5835C53.8985 20.8337 52.5935 22.3337 50.6163 22.3337Z" fill="#E30613"/></svg>';
   const ok=await loadLibs();
   $('libwait').hidden=true;
-  if(!ok){say('الصفحة ماحمّلتش صح. اعمل ريفريش، ولو كملت قول لـ Ali.',1);return}
+  if(!ok){say('The page did not load correctly. Refresh, and tell Ali if it keeps happening.',1);;return}
   const f=$('f');
   f.addEventListener('change',e=>{const file=e.target.files[0];if(file)handleFile(file)});
   const dz=$('drop');
@@ -1152,16 +1177,16 @@ function resetAll(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').classList.remove('on')});
   $('f2').addEventListener('change',async e=>{
     const file=e.target.files[0];if(!file)return;
-    $('cmpName').textContent='بنقرا الملف…';
+    $('cmpName').textContent='reading the file…';
     try{
       const snap={hdr:S.hdr,sheet:S.sheet,dims:{...S.dims}};
       const {rows}=await parseFile(file);
       S.hdr=snap.hdr;S.sheet=snap.sheet;S.dims=snap.dims;
       S.cmp={rows,name:file.name};
       recomputeCmp();
-      $('cmpName').textContent=`${file.name} · ${num(rows.length)} شحنة`;
+      $('cmpName').textContent=`${file.name} · ${num(rows.length)} shipments`;
       renderCompare();setTab('compare');
-    }catch(err){$('cmpName').textContent='الملف ماتقراش: '+(err&&err.message||err)}
+    }catch(err){$('cmpName').textContent='Could not read that file: '+(err&&err.message||err)}
   });
   window.__CB={S,refresh,setTab,handleFile,recompute,exportXlsx,buildWorkbook,exportRows,buildRowsWorkbook};
 })();
