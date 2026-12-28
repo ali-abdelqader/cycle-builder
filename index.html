@@ -255,7 +255,13 @@ async function run(file){
    o.loc=locI?String(lv2==null?'':lv2).trim():'';
    o.p=pd(o.pu);o.s=pd(o.sc);o.e=pd(o.ex);o.age=o.p?TD-o.p.day:null;
    o.el=!!locI&&!!o.s&&o.s.day>TD&&!o.loc&&o.type!=='RTO';
-   const k=mk(o);o.conv=o.type!=='RTO'&&(k==='Cancel'||(k==='Wrong Phone'&&!!o.e&&NOW-o.e.ts>=48*36e5));o.c=cls(o);
+   const k=mk(o);
+   // wrong phone counts in whole days (cycle date minus Exception date, 2 or more);
+   // a cancellation is recorded in Exception Reason or in Cancellation Reason;
+   // once a row is RTO it stays out of the mail.
+   const wpConv=k==='Wrong Phone'&&!!o.e&&(TD-o.e.day)>=2;
+   const cnConv=(k==='Cancel');
+   o.conv=o.type!=='RTO'&&(wpConv||cnConv);o.c=cls(o);
    rows.push(o);
   });
   if(!rows.length)return say('الملف مفيهوش شحنات.',1);
@@ -331,7 +337,7 @@ async function run(file){
   sla.forEach(r=>{const x=t.addRow([r.tn,'SLA']);x.getCell(1).numFmt='0'});
   head(t);
   t.properties.tabColor={argb:'FF1F4E79'};t.getColumn(4).width=58;
-  ['MAIL LIST','WP 48 H = wrong phone number, 48 hours or more','Cancel 48 H = any cancellation on a SEND shipment (the scan turns it into RTO)','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.','These rows are already RTO: the 48-hour scan turns them into RTO, so they show as RTO in Cycle.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
+  ['MAIL LIST','WP 48 H = wrong phone number, 2 days or more from the Exception date','Cancel 48 H = any cancellation on a SEND shipment (the scan turns it into RTO)','SLA = aging 8+ days with 1+ attempts','Send this list by mail. Empty means nothing is left after RTO.','These rows are already RTO: the 48-hour scan turns them into RTO, so they show as RTO in Cycle.'].forEach((x,i)=>{const c=t.getCell(`D${i+1}`);c.value=x;if(!i){c.fill=RED;c.font={bold:true,color:{argb:'FFFFFFFF'}}}});
 
   // Empty Location tab
   const e=o.addWorksheet('Empty Location');
