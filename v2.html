@@ -144,7 +144,7 @@ button,input,select{font:inherit;color:inherit}
 h3.sec{font-size:13px;font-weight:750;margin:0 0 10px;color:var(--ink);display:flex;align-items:center;gap:8px}
 h3.sec .hint{font-weight:500;color:var(--faint);font-size:12px}
 /* state groups: RTO on its own in red, the other states beside it in a second colour */
-.stategrid{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,2fr);gap:10px;align-items:start}
+.stategrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
 .sg{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;min-width:0;display:flex;flex-direction:column}
 .sg-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 11px;font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
 .sg-head b{font-size:21px;font-weight:850;letter-spacing:-.6px;font-variant-numeric:tabular-nums;text-transform:none}
@@ -160,6 +160,10 @@ h3.sec .hint{font-weight:500;color:var(--faint);font-size:12px}
 .sg-work .sg-head{background:#ffdff0;color:#8a1246}
 .sg-work .sg-head b{color:#a5145c}
 .sg-work .sg-row b{color:#8a1246}
+.sg-yellow{border-color:#dfc14a;background:#fffdf0}
+.sg-yellow .sg-head{background:#ffef9e;color:#5f4a00}
+.sg-yellow .sg-head b{color:#7d6200}
+.sg-yellow .sg-cap{color:#5f4a00}
 .sg-main{display:block;width:100%;border:0;background:transparent;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .sg-main:hover{background:rgba(10,12,16,.05)}
 .sg-cap{display:block;padding:0 11px 9px;font-size:11.5px;line-height:1.45;color:#9c0006;opacity:.9}
@@ -190,7 +194,6 @@ tfoot td{font-weight:800;background:#eef1f6;border-top:2px solid var(--line)}
 #pivotWrap th:first-child,#pivotWrap td:first-child{position:sticky;inset-inline-start:0;background:#fff;z-index:3;box-shadow:1px 0 0 var(--line-soft)}
 #pivotWrap thead th:first-child{background:var(--panel);z-index:4}
 #pivotWrap thead th.b-rto{background:#ffd9dd;color:#9c0006;border-inline-start:2px solid var(--red)}
-#pivotWrap thead th.b-state{background:#ffe4f1;color:#8a1246}
 #pivotWrap tfoot td:first-child{background:var(--panel)}
 
 /* detail drawer */
@@ -327,7 +330,7 @@ footer{flex:none;border-top:1px solid var(--line);background:var(--card)}
 
     <section class="panel on" id="panel-overview">
       <div class="card" style="margin-bottom:12px" id="stateCard">
-        <h3 class="sec">Shipment state <span class="hint">RTO stands on its own; the other states sit beside it</span></h3>
+        <h3 class="sec">Shipment state <span class="hint">RTO split by state; the other states sit beside it</span></h3>
         <div class="stategrid" id="stateGrid"></div>
       </div>
       <div class="card" style="margin-bottom:12px">
@@ -620,7 +623,7 @@ function audit(){
   });
 }
 /* ---------- filtering ---------- */
-function clearFilters(){S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false}}
+function clearFilters(){S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false,noRto:false}}
 function activeList(){
   const out=[];
   if(S.f.q)out.push({k:'q',label:'Search',val:S.f.q});
@@ -628,6 +631,7 @@ function activeList(){
   for(const col in S.f.cols){if(S.f.cols[col])out.push({k:'col',col,label:col,val:S.f.cols[col]})}
   if(S.f.mail)out.push({k:'mail',label:'Mail',val:'only'});
   if(S.f.empty)out.push({k:'empty',label:'Empty Location',val:'only'});
+  if(S.f.noRto)out.push({k:'noRto',label:'RTO',val:'excluded'});
   return out;
 }
 function renderActive(){
@@ -648,6 +652,7 @@ function renderActive(){
       else if(it.k==='col')delete S.f.cols[it.col];
       else if(it.k==='mail')S.f.mail=false;
       else if(it.k==='empty')S.f.empty=false;
+      else if(it.k==='noRto')S.f.noRto=false;
       if(it.k==='col'||it.k==='bucket')S.extraCols=[];
       refresh();
     });
@@ -667,6 +672,7 @@ function passes(o){
   const f=S.f;
   if(f.mail&&!o.mail)return false;
   if(f.empty&&!o.el)return false;
+  if(f.noRto&&o.bucket==='RTO')return false;
   if(f.buckets.size&&!f.buckets.has(o.bucket))return false;
   for(const col in f.cols){const v=f.cols[col];if(!v)continue;if(String(o.raw[col]==null?'':o.raw[col]).trim()!==v)return false}
   if(f.q){const q=f.q.toLowerCase();if(!keyVals(o).some(v=>String(v==null?'':v).toLowerCase().includes(q)))return false}
@@ -764,27 +770,59 @@ function renderFilters(){
 // Buckets that come straight from the export's Type column (everything the Cycle
 // rules do not turn into RTO, Cancel, Wrong Phone, Missed, a weekday or SLA 0 ATM).
 function typeStates(){return S.allTypes.filter(b=>!TYPES.some(t=>t[0]===b)&&!DN.includes(b))}
+// The export's own state column ("Delivery State" in the Bosta export). Resolved here,
+// for this card only, so the Status dimension and its detection stay untouched.
+function stateCol(){
+  if(S.stateColumn!==undefined)return S.stateColumn;
+  const cands=['delivery state','shipment state','order state','state'];
+  let hit='';
+  for(const c of cands){const f=S.hdr.find(h=>norm(h)===c&&columnUsable(h,null));if(f){hit=f;break}}
+  S.stateColumn=hit;return hit;
+}
 function renderStates(){
   const wrap=$('stateGrid');
   if(!wrap)return;
-  const rows=S.view, cnt={};
-  rows.forEach(o=>{cnt[o.bucket]=(cnt[o.bucket]||0)+1});
-  const rtoN=cnt['RTO']||0;
-  const states=typeStates().filter(b=>cnt[b]).sort((a,b)=>cnt[b]-cnt[a]||String(a).localeCompare(String(b)));
-  const otherN=states.reduce((a,b)=>a+cnt[b],0);
+  const rows=S.view;
+  const sc=stateCol(), tcol=S.dims.type||'';
+  const stateOf=o=>String(o.raw[sc]==null?'':o.raw[sc]).trim()||'(empty)';
+  const isRto=o=>String(o.type||'').trim().toUpperCase()==='RTO';
+  const g1=[],g2=[],rest=new Map();
+  rows.forEach(o=>{
+    if(sc&&tcol&&isRto(o)){
+      const st=stateOf(o);
+      if(/^received at warehouse/i.test(st)){g1.push(o);return}
+      if(/^ready to dispatch/i.test(st)){g2.push(o);return}
+      const k='1|'+st;const e=rest.get(k)||{rto:true,st,n:0};e.n++;rest.set(k,e);return;
+    }
+    if(sc){const st=stateOf(o);const k='0|'+st;const e=rest.get(k)||{rto:false,st,n:0};e.n++;rest.set(k,e);return}
+    const k='0|'+o.bucket;const e=rest.get(k)||{rto:false,st:labelFor(o.bucket).replace(/_/g,' '),n:0};e.n++;rest.set(k,e);
+  });
+  const restList=[...rest.values()].sort((a,b)=>b.n-a.n||a.st.localeCompare(b.st));
+  const restN=restList.reduce((a,x)=>a+x.n,0);
   const head=(label,n)=>`<div class="sg-head"><span>${esc(label)}</span><b>${num(n)}</b></div>`;
-  let h=`<section class="sg sg-rto">`
-    +`<button class="sg-main" type="button" data-bucket="RTO" title="Click to see these shipments">`
-    +head('RTO',rtoN)
-    +`<span class="sg-cap">Type RTO, plus cancels and wrong phone past the 48-hour mark</span>`
-    +`</button></section>`;
-  h+=`<section class="sg sg-work">`+head('Other states',otherN)+`<div class="sg-body">`;
-  if(states.length)h+=states.map(b=>`<button class="sg-row" type="button" data-bucket="${esc(b)}"><span>${esc(labelFor(b).replace(/_/g,' '))}</span><b>${num(cnt[b])}</b></button>`).join('');
+  const box=(cls,label,n,cap,st)=>`<section class="sg ${cls}"><button class="sg-main" type="button" data-rto="1" data-state="${esc(st)}" title="Click to see these shipments">`
+    +head(label,n)+(cap?`<span class="sg-cap">${esc(cap)}</span>`:'')+`</button></section>`;
+  let h='';
+  const rtoAll=rows.filter(isRto).length;
+  h+=box('sg-rto','RTO · Received at warehouse',g1.length,`${num(g1.length)} of ${num(rtoAll)} RTO shipments`,'Received at warehouse');
+  h+=box('sg-yellow','RTO · Ready to Dispatch',g2.length,`${num(g2.length)} of ${num(rtoAll)} RTO shipments`,'Ready to Dispatch');
+  h+=`<section class="sg sg-work">`+head('Other states',restN)+`<div class="sg-body">`;
+  if(restList.length)h+=restList.map(x=>{
+    const label=(x.rto?'RTO · ':'')+x.st;
+    return `<button class="sg-row" type="button" data-rto="${x.rto?'1':'0'}" data-state="${esc(x.st)}"><span>${esc(label)}</span><b>${num(x.n)}</b></button>`;
+  }).join('');
   else h+='<div class="sg-empty">No other states in this file.</div>';
   h+='</div></section>';
   wrap.innerHTML=h;
   wrap.querySelectorAll('.sg-row,.sg-main').forEach(btn=>btn.addEventListener('click',()=>{
-    clearFilters();S.extraCols=[];S.f.buckets=new Set([btn.dataset.bucket]);refresh();setTab('rows');
+    const st=btn.dataset.state;
+    clearFilters();S.extraCols=[];
+    if(st!=null&&sc){
+      S.f.cols[sc]=st;
+      if(btn.dataset.rto==='1'){if(tcol)S.f.cols[tcol]='RTO';}
+      else S.f.noRto=true;
+    }
+    refresh();setTab('rows');
   }));
 }
 
@@ -815,7 +853,7 @@ function renderPivot(){
   $('pivotN').textContent=num(rows.length);
   if(!list.length){$('pivotWrap').innerHTML='<div class="empty">No shipments match this filter.</div>';return}
   let h=`<table><thead><tr><th>${esc(col)}</th>`+buckets.map(b=>{
-    const k=b==='RTO'?'num b-rto':(typeStates().includes(b)?'num b-state':'num');
+    const k=b==='RTO'?'num b-rto':'num';
     return `<th class="${k}" title="${esc(b)}">${esc(labelFor(b).replace(/_/g,' '))}</th>`;
   }).join('')+'<th class="num">Total</th></tr></thead><tbody>';
   list.slice(0,200).forEach(([k,e])=>{
