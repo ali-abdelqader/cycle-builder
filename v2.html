@@ -722,6 +722,27 @@ function renderTop(){
       refresh();setTab('rows');
     });
     el.append(b);
+    // the RTO split, right beside the RTO chip: same two groups as the state card
+    if(name==='RTO'){
+      const sc=stateCol();
+      if(sc)[['RTO · Received','Received at warehouse','ffdde1','9c0006'],
+              ['RTO · Ready','Ready to Dispatch','ffef9e','5f4a00']].forEach(([label,st,bg,fg])=>{
+        const n=S.rows.filter(o=>o.bucket==='RTO'&&String(o.raw[sc]==null?'':o.raw[sc]).trim()===st).length;
+        if(!n)return;
+        const c2=document.createElement('button');
+        c2.type='button';c2.className='chip'+(S.f.cols[sc]===st&&S.f.buckets.size===1&&S.f.buckets.has('RTO')?' on':'');
+        c2.style.background='#'+bg;c2.style.color='#'+fg;
+        c2.title=`RTO shipments whose Delivery State is ${st}`;
+        c2.innerHTML=`<b>${num(n)}</b><span>${esc(label)}</span>`;
+        c2.addEventListener('click',()=>{
+          const on=S.f.cols[sc]===st&&S.f.buckets.size===1&&S.f.buckets.has('RTO');
+          clearFilters();S.extraCols=[];
+          if(!on){S.f.buckets=new Set(['RTO']);S.f.cols[sc]=st;}
+          refresh();setTab('rows');
+        });
+        el.append(c2);
+      });
+    }
   });
   $('xlsxLabel').textContent=S.view.length===S.rows.length?'Download Cycle':`Download Cycle (${num(S.view.length)})`;
   const erl=$('exportRowsLabel');
