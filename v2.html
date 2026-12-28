@@ -213,6 +213,7 @@ tfoot td{font-weight:800;background:#eef1f6;border-top:2px solid var(--line)}
 .kv dd{margin:0;word-break:break-word}
 .pill{display:inline-block;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:700;max-width:148px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #rowsWrap td,#mailWrap td{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#rowsWrap td.loc{max-width:150px}
 #rowsWrap table,#mailWrap table{font-size:11.5px}
 #rowsWrap th,#rowsWrap td,#mailWrap th,#mailWrap td{padding:4px 6px}
 #rowsWrap .pill,#mailWrap .pill{max-width:180px}
@@ -941,6 +942,7 @@ function rowCols(){
   if(colHasData(d.courier))c.push(['courier','Courier']);
   if(colHasData(d.status))c.push(['status','Status']);
   c.push(['age','Age'],['att','Attempts'],['sched','Scheduled At']);
+  if(colHasData(d.loc))c.push(['loc','Location Inside Hub']);
   if(colHasData(d.reason))c.push(['reason','Reason']);
   (S.extraCols||[]).forEach(col=>{if(!c.some(x=>x[0]===col)&&!Object.values(S.dims).includes(col))c.push([col,col])});
   return c;
@@ -959,6 +961,7 @@ function cellVal(o,k){
     case 'age':return o.age==null?'—':o.age;
     case 'att':return o.att;
     case 'sched':return o.s?`${two(o.s.d)}-${two(o.s.m)} ${two(o.s.h)}:${two(o.s.mi)}`:(o.sc?String(o.sc):'—');
+    case 'loc':return o.loc?o.loc:'—';
     case 'reason':return o.rsn;
   }
   return o.raw[k]==null?'':o.raw[k];
@@ -997,6 +1000,7 @@ function renderRows(){
       if(k==='bucket'){const c=tcol(o.bucket);h+=`<td><span class="pill" title="${esc(o.bucket)}" style="background:#${c.bg};color:#${c.fg}">${esc(labelFor(o.bucket))}</span></td>`}
       else if(k==='tn')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
       else if(k==='sched')h+=`<td class="ltr">${esc(cellVal(o,k))}</td>`;
+      else if(k==='loc'){const lv=String(cellVal(o,k)||'');h+=`<td class="loc" title="${esc(lv)}">${esc(lv.length>22?lv.slice(0,21)+'…':lv)}</td>`}
       else if(k==='reason')h+=`<td title="${esc(cellVal(o,k))}" style="width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis">${esc(String(cellVal(o,k)||'').slice(0,42))}</td>`;
       else h+=`<td>${esc(cellVal(o,k))}</td>`;
     });
