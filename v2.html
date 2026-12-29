@@ -432,14 +432,17 @@ const tcol=name=>{const t=TYPES.find(x=>x[0]===name);return t?{bg:t[1],fg:t[2]}:
 const S={
   rows:[], hdr:[], sheet:'', dropped:0, dupN:0, badPU:0, badSC:0, badEX:0, noSC:0, noPU:0,
   cfg:{slaDays:8,wpDays:2,cycleDay:0,nowTs:Date.now()},
-  f:{q:'',buckets:new Set(),cols:{},empty:false,mail:false},
+  f:{q:'',buckets:new Set(),cols:{},empty:false,mail:false,stateIn:null},
   sort:{k:'',dir:1}, page:1, mailPage:1, tab:'overview', groupBy:'', view:[], cmp:null, extraCols:[],
   dims:{}, allTypes:[]
 };
 const PSIZE=60;
 /* build marker: bump on every deploy so a stale cached copy can be spotted and refreshed */
-const BUILD='2026-12-29.1';
+const BUILD='2026-12-29.2';
 const BUILD_ID='99a301a';
+/* an RTO row on hold in the hub is still received at the warehouse, so it belongs in the red group */
+const RTO_RECEIVED=['received at warehouse','received at warehouse-on hold'];
+const RTO_READY=['ready to dispatch'];
 
 /* ---------- ExcelJS loader (same inlined libs as v1) ---------- */
 async function loadLibs(){
@@ -638,12 +641,13 @@ function audit(){
   });
 }
 /* ---------- filtering ---------- */
-function clearFilters(){S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false,noRto:false}}
+function clearFilters(){S.f={q:'',buckets:new Set(),cols:{},empty:false,mail:false,noRto:false,stateIn:null}}
 function activeList(){
   const out=[];
   if(S.f.q)out.push({k:'q',label:'Search',val:S.f.q});
   [...S.f.buckets].forEach(b=>out.push({k:'bucket',bucket:b,label:'Cycle',val:labelFor(b)}));
   for(const col in S.f.cols){if(S.f.cols[col])out.push({k:'col',col,label:col,val:S.f.cols[col]})}
+  if(S.f.stateIn&&S.f.stateIn.length)out.push({k:'stateIn',label:'Delivery State',val:S.f.stateIn.join(' or ')});
   if(S.f.mail)out.push({k:'mail',label:'Mail',val:'only'});
   if(S.f.empty)out.push({k:'empty',label:'Empty Location',val:'only'});
   if(S.f.noRto)out.push({k:'noRto',label:'RTO',val:'excluded'});
@@ -665,10 +669,11 @@ function renderActive(){
       if(it.k==='q')S.f.q='';
       else if(it.k==='bucket')S.f.buckets.delete(it.bucket);
       else if(it.k==='col')delete S.f.cols[it.col];
+      else if(it.k==='stateIn')S.f.stateIn=null;
       else if(it.k==='mail')S.f.mail=false;
       else if(it.k==='empty')S.f.empty=false;
       else if(it.k==='noRto')S.f.noRto=false;
-      if(it.k==='col'||it.k==='bucket')S.extraCols=[];
+      if(it.k==='col'||it.k==='bucket'||it.k==='stateIn')S.extraCols=[];
       refresh();
     });
     d.append(x);el.append(d);
@@ -690,6 +695,7 @@ function passes(o){
   if(f.noRto&&o.bucket==='RTO')return false;
   if(f.buckets.size&&!f.buckets.has(o.bucket))return false;
   for(const col in f.cols){const v=f.cols[col];if(!v)continue;if(String(o.raw[col]==null?'':o.raw[col]).trim()!==v)return false}
+  if(f.stateIn&&f.stateIn.length){const sc=stateCol();const v=String(o.raw[sc]==null?'':o.raw[sc]).trim().toLowerCase();if(!f.stateIn.includes(v))return false}
   if(f.q){const q=f.q.toLowerCase();if(!keyVals(o).some(v=>String(v==null?'':v).toLowerCase().includes(q)))return false}
   return true;
 }
@@ -714,7 +720,7 @@ function renderTop(){
   $('kpiMail').classList.toggle('on',S.f.mail);
   $('kpiEmpty').classList.toggle('on',S.f.empty);
   $('kpiSla').classList.toggle('on',S.f.buckets.size===1&&S.f.buckets.has(PARK));
-  $('kpiTotal').classList.toggle('on',!S.f.mail&&!S.f.empty&&!S.f.buckets.size&&!S.f.q&&!Object.values(S.f.cols).some(Boolean));
+  $('kpiTotal').classList.toggle('on',!S.f.mail&&!S.f.empty&&!S.f.buckets.size&&!S.f.q&&!Object.values(S.f.cols).some(Boolean)&&!S.f.stateIn);
   // chips
   const cnt=counts(S.rows);
   const el=$('chips');el.textContent='';
@@ -736,19 +742,21 @@ function renderTop(){
     // the RTO split, right beside the RTO chip: same two groups as the state card
     if(name==='RTO'){
       const sc=stateCol();
-      if(sc)[['RTO · Received','Received at warehouse','ffdde1','9c0006'],
-              ['RTO · Ready','Ready to Dispatch','ffef9e','5f4a00']].forEach(([label,st,bg,fg])=>{
-        const n=S.rows.filter(o=>o.bucket==='RTO'&&String(o.raw[sc]==null?'':o.raw[sc]).trim().toLowerCase()===st.toLowerCase()).length;
+      const sameStates=st=>!!(S.f.stateIn&&S.f.stateIn.length===st.length&&st.every(x=>S.f.stateIn.includes(x)));
+      if(sc)[['RTO · Received',RTO_RECEIVED,'ffdde1','9c0006'],
+              ['RTO · Ready',RTO_READY,'ffef9e','5f4a00']].forEach(([label,states,bg,fg])=>{
+        const n=S.rows.filter(o=>o.bucket==='RTO'&&states.includes(String(o.raw[sc]==null?'':o.raw[sc]).trim().toLowerCase())).length;
         if(!n)return;
+        const isOn=()=>sameStates(states)&&S.f.buckets.size===1&&S.f.buckets.has('RTO');
         const c2=document.createElement('button');
-        c2.type='button';c2.className='chip'+(S.f.cols[sc]===st&&S.f.buckets.size===1&&S.f.buckets.has('RTO')?' on':'');
+        c2.type='button';c2.className='chip'+(isOn()?' on':'');
         c2.style.background='#'+bg;c2.style.color='#'+fg;
-        c2.title=`RTO shipments whose Delivery State is ${st}`;
+        c2.title=`RTO shipments whose Delivery State is ${states.join(' or ')}`;
         c2.innerHTML=`<b>${num(n)}</b><span>${esc(label)}</span>`;
         c2.addEventListener('click',()=>{
-          const on=S.f.cols[sc]===st&&S.f.buckets.size===1&&S.f.buckets.has('RTO');
+          const on=isOn();
           clearFilters();S.extraCols=[];
-          if(!on){S.f.buckets=new Set(['RTO']);S.f.cols[sc]=st;}
+          if(!on){S.f.buckets=new Set(['RTO']);S.f.stateIn=states.slice();}
           refresh();setTab('rows');
         });
         el.append(c2);
@@ -829,8 +837,8 @@ function renderStates(){
     if(sc&&tcol&&isRto(o)){
       const st=stateOf(o);
       const stl=st.toLowerCase();
-      if(stl==='received at warehouse'){g1.push(o);return}
-      if(stl==='ready to dispatch'){g2.push(o);return}
+      if(RTO_RECEIVED.includes(stl)){g1.push(o);return}
+      if(RTO_READY.includes(stl)){g2.push(o);return}
       const k='1|'+st;const e=rest.get(k)||{rto:true,st,n:0};e.n++;rest.set(k,e);return;
     }
     if(sc){const st=stateOf(o);const k='0|'+st;const e=rest.get(k)||{rto:false,st,n:0};e.n++;rest.set(k,e);return}
@@ -839,12 +847,12 @@ function renderStates(){
   const restList=[...rest.values()].sort((a,b)=>b.n-a.n||a.st.localeCompare(b.st));
   const restN=restList.reduce((a,x)=>a+x.n,0);
   const head=(label,n)=>`<div class="sg-head"><span>${esc(label)}</span><b>${num(n)}</b></div>`;
-  const box=(cls,label,n,cap,st)=>`<section class="sg ${cls}"><button class="sg-main" type="button" data-rto="1" data-state="${esc(st)}" title="Click to see these shipments">`
+  const box=(cls,label,n,cap,st,states)=>`<section class="sg ${cls}"><button class="sg-main" type="button" data-rto="1" data-state="${esc(st)}"${states?` data-states="${esc(JSON.stringify(states))}"`:''} title="Click to see these shipments">`
     +head(label,n)+(cap?`<span class="sg-cap">${esc(cap)}</span>`:'')+`</button></section>`;
   let h='';
   const rtoAll=rows.filter(isRto).length;
-  h+=box('sg-rto','RTO · Received at warehouse',g1.length,`${num(g1.length)} of ${num(rtoAll)} RTO shipments`,'Received at warehouse');
-  h+=box('sg-yellow','RTO · Ready to Dispatch',g2.length,`${num(g2.length)} of ${num(rtoAll)} RTO shipments`,'Ready to Dispatch');
+  h+=box('sg-rto','RTO · Received at warehouse',g1.length,`${num(g1.length)} of ${num(rtoAll)} RTO shipments`,'Received at warehouse',RTO_RECEIVED);
+  h+=box('sg-yellow','RTO · Ready to Dispatch',g2.length,`${num(g2.length)} of ${num(rtoAll)} RTO shipments`,'Ready to Dispatch',RTO_READY);
   h+=`<section class="sg sg-work">`+head('Other states',restN)+`<div class="sg-body">`;
   if(restList.length)h+=restList.map(x=>{
     const label=(x.rto?'RTO · ':'')+x.st;
@@ -855,8 +863,12 @@ function renderStates(){
   wrap.innerHTML=h;
   wrap.querySelectorAll('.sg-row,.sg-main').forEach(btn=>btn.addEventListener('click',()=>{
     const st=btn.dataset.state;
+    const statesAttr=btn.dataset.states;
     clearFilters();S.extraCols=[];
-    if(st!=null&&sc){
+    if(statesAttr){
+      S.f.stateIn=JSON.parse(statesAttr);
+      S.f.buckets=new Set(['RTO']);
+    }else if(st!=null&&sc){
       S.f.cols[sc]=st;
       if(btn.dataset.rto==='1'){S.f.buckets=new Set(['RTO']);}
       else S.f.noRto=true;
